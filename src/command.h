@@ -33,6 +33,7 @@
 #include "command_printer.h"
 #include "descriptor_set.h"
 #include "checkpoint.h"
+#include "marker_scope.h"
 
 namespace YAML {
 class Emitter;
@@ -91,7 +92,7 @@ class CommandBuffer {
     void UpdateStateFromCheckpoints();
     void UpdateSecondaryState(CommandState exec_cmd_state);
     bool IsPrimaryCommandBuffer() const { return cb_level_ == VK_COMMAND_BUFFER_LEVEL_PRIMARY; }
-    bool HasCheckpoints() const { return checkpoint_ != nullptr; }
+    bool HasCheckpoints() const;
 
     uint64_t GetQueueSeq() { return submitted_queue_seq_; }
     void SetInstrumentAllCommands(bool all) { instrument_all_commands_ = all; }
@@ -190,6 +191,11 @@ class CommandBuffer {
     std::optional<vku::safe_VkRenderingInfo> current_rendering_info_;
     bool rendering_active_{false};
     bool sync_after_commands_{false};
+    CoreMarkerScope core_marker_scope_;
+    bool core_marker_recorded_ = false;
+
+    bool CanWriteCheckpoints() const;
+    void EndCoreMarkerScope();
 
     void WriteBeginCheckpoint();
     void WriteEndCheckpoint();

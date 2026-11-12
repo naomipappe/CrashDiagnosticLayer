@@ -105,12 +105,31 @@ class CommandPrePostGenerator(CdlBaseOutputGenerator):
                 count += 1
             func_call += ');'
 
+            scope_begin = vkcommand.name in (
+                'vkCmdBeginRenderPass', 'vkCmdBeginRenderPass2', 'vkCmdBeginRenderPass2KHR',
+                'vkCmdBeginVideoCodingKHR',
+            )
+            scope_end = vkcommand.name in (
+                'vkCmdEndRenderPass', 'vkCmdEndRenderPass2', 'vkCmdEndRenderPass2KHR',
+                'vkCmdEndRendering2KHR', 'vkCmdEndRendering2EXT', 'vkCmdEndVideoCodingKHR',
+            )
+            # State/indirection commands can precede a resumed rendering instance.
+            # Do not introduce transfer actions until an action/sync command proves
+            # this command buffer is outside the gap between suspended instances.
+            core_safe = bool(set(vkcommand.tasks or []) & {'action', 'synchronization'})
+            instrument = ('true' if vkcommand.name in default_instrumented_functions
+                          else 'instrument_all_commands_')
+            if scope_begin or scope_end:
+                instrument = f'({instrument} || device_.UsesCoreCheckpoints())'
+            if not core_safe:
+                instrument = f'({instrument}) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_)'
+
             tracker_call = '  WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);'
 
             out.append(f'{pre_func_decl}\n')
             out.append(f'{func_call}\n')
-            if vkcommand.name not in default_instrumented_functions:
-                out.append('  if (instrument_all_commands_)\n')
+            if instrument != 'true':
+                out.append(f'  if ({instrument})\n')
                 out.append('  ')
             out.append(f'{tracker_call}\n')
 
@@ -125,8 +144,12 @@ class CommandPrePostGenerator(CdlBaseOutputGenerator):
             tracker_call = '  WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);'
 
             out.append(f'{post_func_decl}\n')
-            if vkcommand.name not in default_instrumented_functions:
-                out.append('  if (instrument_all_commands_)\n')
+            if scope_begin:
+                out.append('  core_marker_scope_.Begin();\n')
+            if scope_end:
+                out.append('  EndCoreMarkerScope();\n')
+            if instrument != 'true':
+                out.append(f'  if ({instrument})\n')
                 out.append('  ')
             out.append(f'{tracker_call}\n')
             if self.CommandHasReturn(vkcommand):

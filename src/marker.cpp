@@ -300,8 +300,18 @@ MarkerCore::MarkerCore(BufferMarkerMgr& mgr, MarkerDataPtr&& data, uint32_t init
     : Marker(mgr, std::move(data), initial_value) {}
 
 void MarkerCore::Write(VkCommandBuffer cmd, VkPipelineStageFlagBits stage, uint32_t value) {
-    mgr_.Dispatch().CmdPipelineBarrier(cmd, stage, VkPipelineStageFlagBits::VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0,
-                                       nullptr, 0, nullptr, 0, nullptr);
+    // Reusing this marker requires a memory dependency between transfer writes.
+    VkBufferMemoryBarrier barrier{};
+    barrier.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
+    barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+    barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+    barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    barrier.buffer = data_->buffer;
+    barrier.offset = data_->offset;
+    barrier.size = sizeof(uint32_t);
+    mgr_.Dispatch().CmdPipelineBarrier(cmd, stage | VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
+                                       0, 0, nullptr, 1, &barrier, 0, nullptr);
     mgr_.Dispatch().CmdUpdateBuffer(cmd, data_->buffer, data_->offset, sizeof(uint32_t), &value);
     mgr_.Dispatch().CmdPipelineBarrier(cmd, VkPipelineStageFlagBits::VK_PIPELINE_STAGE_TRANSFER_BIT,
                                        VkPipelineStageFlagBits::VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, nullptr, 0,
@@ -330,8 +340,18 @@ MarkerCore64::MarkerCore64(BufferMarkerMgr& mgr, MarkerDataPtr&& data, uint64_t 
     : Marker64(mgr, std::move(data), initial_value) {}
 
 void MarkerCore64::Write(VkCommandBuffer cmd, VkPipelineStageFlagBits stage, uint64_t value) {
-    mgr_.Dispatch().CmdPipelineBarrier(cmd, stage, VkPipelineStageFlagBits::VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0,
-                                       nullptr, 0, nullptr, 0, nullptr);
+    // Cover both words so neither update races with an earlier marker value.
+    VkBufferMemoryBarrier barrier{};
+    barrier.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
+    barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+    barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+    barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    barrier.buffer = data_->buffer;
+    barrier.offset = data_->offset;
+    barrier.size = sizeof(uint64_t);
+    mgr_.Dispatch().CmdPipelineBarrier(cmd, stage | VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
+                                       0, 0, nullptr, 1, &barrier, 0, nullptr);
 
     uint32_t u32_value = value & 0xffffffff;
     mgr_.Dispatch().CmdUpdateBuffer(cmd, data_->buffer, data_->offset, sizeof(uint32_t), &u32_value);

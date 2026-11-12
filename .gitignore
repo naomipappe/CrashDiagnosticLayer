@@ -4,3 +4,6 @@ build-arm64/
 external/
 .vscode/
 **/__pycache__
+
+build-x64
+dbuild-arm64

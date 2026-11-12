@@ -104,6 +104,9 @@ class Device {
     std::string GetObjectInfo(uint64_t handle) const;
 
     bool HasCheckpoints() const;
+    bool UsesCoreCheckpoints() const {
+        return !extensions_present_.nv_device_diagnostic_checkpoints && !extensions_present_.amd_buffer_marker;
+    }
     std::unique_ptr<Checkpoint> AllocateCheckpoint(uint32_t initial_value);
 
     VkResult CreateBuffer(VkDeviceSize size, VkBuffer* p_buffer, void** cpu_mapped_address);

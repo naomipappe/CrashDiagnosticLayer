@@ -57,33 +57,58 @@ CommandBuffer::~CommandBuffer() {
     vk_command_buffer_ = VK_NULL_HANDLE;
 }
 
+bool CommandBuffer::HasCheckpoints() const {
+    return checkpoint_ && (!device_.UsesCoreCheckpoints() || core_marker_recorded_);
+}
+
+bool CommandBuffer::CanWriteCheckpoints() const {
+    return checkpoint_ && (!device_.UsesCoreCheckpoints() || core_marker_scope_.CanWrite());
+}
+
+void CommandBuffer::EndCoreMarkerScope() {
+    core_marker_scope_.End();
+    if (device_.UsesCoreCheckpoints()) {
+        rendering_active_ = false;
+        current_rendering_info_.reset();
+        // The entire scope has completed; advance both markers at this boundary.
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    }
+}
+
 void CommandBuffer::WriteBeginCheckpoint() {
     // CDL log lables the commands inside a command buffer as follows:
     // - vkBeginCommandBuffer: 1
     // - n vkCmd commands recorded into command buffer: 2 ... n+1
     // - vkEndCommandBuffer: n+2
-    if (checkpoint_) {
+    if (CanWriteCheckpoints()) {
         checkpoint_->WriteTop(vk_command_buffer_, begin_value_ + 1);
         checkpoint_->WriteBottom(vk_command_buffer_, begin_value_ + 1);
     }
 }
 
 void CommandBuffer::WriteEndCheckpoint() {
-    if (checkpoint_) {
+    if (device_.UsesCoreCheckpoints() && !core_marker_recorded_) {
+        return;
+    }
+    if (CanWriteCheckpoints()) {
         checkpoint_->WriteTop(vk_command_buffer_, end_value_);
         checkpoint_->WriteBottom(vk_command_buffer_, end_value_);
     }
 }
 
 void CommandBuffer::WriteCommandBeginCheckpoint(uint32_t command_id) {
-    if (checkpoint_) {
+    if (CanWriteCheckpoints()) {
+        core_marker_recorded_ = true;
         checkpoint_->WriteTop(vk_command_buffer_, begin_value_ + command_id);
     }
 }
 
 void CommandBuffer::WriteCommandEndCheckpoint(uint32_t command_id) {
-    if (checkpoint_) {
+    if (CanWriteCheckpoints()) {
         checkpoint_->WriteBottom(vk_command_buffer_, begin_value_ + command_id);
+    }
+    if (device_.UsesCoreCheckpoints() && !core_marker_scope_.CanWrite()) {
+        return;
     }
     if (sync_after_commands_) {
         bool stopped_rendering = false;
@@ -117,6 +142,9 @@ bool CommandBuffer::WasSubmittedToQueue() const { return buffer_state_ >= Comman
 
 void CommandBuffer::Reset() {
     buffer_state_ = CommandBufferState::kReset;
+
+    core_marker_scope_.Reset();
+    core_marker_recorded_ = false;
 
     // Reset marker state.
     if (checkpoint_) {
@@ -167,9 +195,17 @@ VkResult CommandBuffer::PostBeginCommandBuffer(VkCommandBuffer commandBuffer,
         *scb_inheritance_info_ = *pBeginInfo->pInheritanceInfo;
     }
 
+    core_marker_scope_.Reset(cb_level_ == VK_COMMAND_BUFFER_LEVEL_SECONDARY &&
+                             (pBeginInfo->flags & VK_COMMAND_BUFFER_USAGE_RENDER_PASS_CONTINUE_BIT));
+
     // All our markers go in post for begin because they must be recorded after
     // the driver starts recording
-    WriteBeginCheckpoint();
+    // A new command buffer can resume rendering suspended in another buffer.
+    // Wait for an action before adding core markers, leaving state-only buffers
+    // and the gap before a resumed rendering instance free of transfer commands.
+    if (!device_.UsesCoreCheckpoints()) {
+        WriteBeginCheckpoint();
+    }
 
     return result;
 }
@@ -198,7 +234,7 @@ VkResult CommandBuffer::PostResetCommandBuffer(VkCommandBuffer commandBuffer, Vk
 }
 
 uint32_t CommandBuffer::GetLastStartedCommand() const {
-    if (!checkpoint_) {
+    if (!HasCheckpoints()) {
         return 0;
     }
     uint32_t marker = checkpoint_->ReadTop();
@@ -211,7 +247,7 @@ uint32_t CommandBuffer::GetLastStartedCommand() const {
 }
 
 uint32_t CommandBuffer::GetLastCompleteCommand() const {
-    if (!checkpoint_) {
+    if (!HasCheckpoints()) {
         return 0;
     }
     uint32_t marker = checkpoint_->ReadBottom();
@@ -632,10 +668,14 @@ void CommandBuffer::DumpContents(YAML::Emitter& os, const Settings& settings, ui
 
 void CommandBuffer::PreCmdBeginRendering(VkCommandBuffer commandBuffer, const VkRenderingInfo* pRenderingInfo) {
     tracker_.CmdBeginRendering(commandBuffer, pRenderingInfo);
+    if (pRenderingInfo->flags & VK_RENDERING_RESUMING_BIT) {
+        core_marker_scope_.Begin(pRenderingInfo->flags);
+    }
     WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PostCmdBeginRendering(VkCommandBuffer commandBuffer, const VkRenderingInfo* pRenderingInfo) {
+    core_marker_scope_.Begin(pRenderingInfo->flags);
     if (sync_after_commands_) {
         current_rendering_info_.emplace(pRenderingInfo);
         rendering_active_ = true;
@@ -655,21 +695,22 @@ void CommandBuffer::PostCmdBeginRendering(VkCommandBuffer commandBuffer, const V
     // NOTE: we don't call WriteCommandEndCheckpoint() here because if sync_after_commands_ is true
     // we would have to do an immediate vkCmdEndRendering() and then another vkCmdBeginRendering()
     // and that is pointless
-    if (checkpoint_) {
+    if (CanWriteCheckpoints()) {
         checkpoint_->WriteBottom(vk_command_buffer_, begin_value_ + tracker_.GetCommands().back().id);
     }
 }
 
 void CommandBuffer::PreCmdEndRendering(VkCommandBuffer commandBuffer) {
+    tracker_.CmdEndRendering(commandBuffer);
     WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
     if (sync_after_commands_) {
         current_rendering_info_.reset();
         rendering_active_ = false;
     }
-    tracker_.CmdEndRendering(commandBuffer);
 }
 
 void CommandBuffer::PostCmdEndRendering(VkCommandBuffer commandBuffer) {
+    EndCoreMarkerScope();
     WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 

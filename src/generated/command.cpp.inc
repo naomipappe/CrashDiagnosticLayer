@@ -167,21 +167,25 @@ void CommandBuffer::PostCmdCopyQueryPoolResults(VkCommandBuffer commandBuffer, V
 void CommandBuffer::PreCmdExecuteCommands(VkCommandBuffer commandBuffer, uint32_t commandBufferCount,
                                           const VkCommandBuffer* pCommandBuffers) {
     tracker_.CmdExecuteCommands(commandBuffer, commandBufferCount, pCommandBuffers);
-    WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdExecuteCommands(VkCommandBuffer commandBuffer, uint32_t commandBufferCount,
                                            const VkCommandBuffer* pCommandBuffers) {
-    WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindPipeline(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint,
                                        VkPipeline pipeline) {
     tracker_.CmdBindPipeline(commandBuffer, pipelineBindPoint, pipeline);
-    WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindPipeline(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint,
                                         VkPipeline pipeline) {
-    WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindDescriptorSets(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint,
@@ -190,13 +194,15 @@ void CommandBuffer::PreCmdBindDescriptorSets(VkCommandBuffer commandBuffer, VkPi
                                              const uint32_t* pDynamicOffsets) {
     tracker_.CmdBindDescriptorSets(commandBuffer, pipelineBindPoint, layout, firstSet, descriptorSetCount,
                                    pDescriptorSets, dynamicOffsetCount, pDynamicOffsets);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindDescriptorSets(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint,
                                               VkPipelineLayout layout, uint32_t firstSet, uint32_t descriptorSetCount,
                                               const VkDescriptorSet* pDescriptorSets, uint32_t dynamicOffsetCount,
                                               const uint32_t* pDynamicOffsets) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdClearColorImage(VkCommandBuffer commandBuffer, VkImage image, VkImageLayout imageLayout,
@@ -271,117 +277,141 @@ void CommandBuffer::PreCmdPushConstants(VkCommandBuffer commandBuffer, VkPipelin
                                         VkShaderStageFlags stageFlags, uint32_t offset, uint32_t size,
                                         const void* pValues) {
     tracker_.CmdPushConstants(commandBuffer, layout, stageFlags, offset, size, pValues);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdPushConstants(VkCommandBuffer commandBuffer, VkPipelineLayout layout,
                                          VkShaderStageFlags stageFlags, uint32_t offset, uint32_t size,
                                          const void* pValues) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetViewport(VkCommandBuffer commandBuffer, uint32_t firstViewport, uint32_t viewportCount,
                                       const VkViewport* pViewports) {
     tracker_.CmdSetViewport(commandBuffer, firstViewport, viewportCount, pViewports);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetViewport(VkCommandBuffer commandBuffer, uint32_t firstViewport, uint32_t viewportCount,
                                        const VkViewport* pViewports) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetScissor(VkCommandBuffer commandBuffer, uint32_t firstScissor, uint32_t scissorCount,
                                      const VkRect2D* pScissors) {
     tracker_.CmdSetScissor(commandBuffer, firstScissor, scissorCount, pScissors);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetScissor(VkCommandBuffer commandBuffer, uint32_t firstScissor, uint32_t scissorCount,
                                       const VkRect2D* pScissors) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetLineWidth(VkCommandBuffer commandBuffer, float lineWidth) {
     tracker_.CmdSetLineWidth(commandBuffer, lineWidth);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetLineWidth(VkCommandBuffer commandBuffer, float lineWidth) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthBias(VkCommandBuffer commandBuffer, float depthBiasConstantFactor,
                                        float depthBiasClamp, float depthBiasSlopeFactor) {
     tracker_.CmdSetDepthBias(commandBuffer, depthBiasConstantFactor, depthBiasClamp, depthBiasSlopeFactor);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthBias(VkCommandBuffer commandBuffer, float depthBiasConstantFactor,
                                         float depthBiasClamp, float depthBiasSlopeFactor) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetBlendConstants(VkCommandBuffer commandBuffer, const float blendConstants[4]) {
     tracker_.CmdSetBlendConstants(commandBuffer, blendConstants);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetBlendConstants(VkCommandBuffer commandBuffer, const float blendConstants[4]) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthBounds(VkCommandBuffer commandBuffer, float minDepthBounds, float maxDepthBounds) {
     tracker_.CmdSetDepthBounds(commandBuffer, minDepthBounds, maxDepthBounds);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthBounds(VkCommandBuffer commandBuffer, float minDepthBounds, float maxDepthBounds) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetStencilCompareMask(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask,
                                                 uint32_t compareMask) {
     tracker_.CmdSetStencilCompareMask(commandBuffer, faceMask, compareMask);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetStencilCompareMask(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask,
                                                  uint32_t compareMask) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetStencilWriteMask(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask,
                                               uint32_t writeMask) {
     tracker_.CmdSetStencilWriteMask(commandBuffer, faceMask, writeMask);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetStencilWriteMask(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask,
                                                uint32_t writeMask) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetStencilReference(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask,
                                               uint32_t reference) {
     tracker_.CmdSetStencilReference(commandBuffer, faceMask, reference);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetStencilReference(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask,
                                                uint32_t reference) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindIndexBuffer(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset,
                                           VkIndexType indexType) {
     tracker_.CmdBindIndexBuffer(commandBuffer, buffer, offset, indexType);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindIndexBuffer(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset,
                                            VkIndexType indexType) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindVertexBuffers(VkCommandBuffer commandBuffer, uint32_t firstBinding, uint32_t bindingCount,
                                             const VkBuffer* pBuffers, const VkDeviceSize* pOffsets) {
     tracker_.CmdBindVertexBuffers(commandBuffer, firstBinding, bindingCount, pBuffers, pOffsets);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindVertexBuffers(VkCommandBuffer commandBuffer, uint32_t firstBinding,
                                              uint32_t bindingCount, const VkBuffer* pBuffers,
                                              const VkDeviceSize* pOffsets) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdDraw(VkCommandBuffer commandBuffer, uint32_t vertexCount, uint32_t instanceCount,
@@ -478,11 +508,14 @@ void CommandBuffer::PostCmdResolveImage(VkCommandBuffer commandBuffer, VkImage s
 void CommandBuffer::PreCmdBeginRenderPass(VkCommandBuffer commandBuffer, const VkRenderPassBeginInfo* pRenderPassBegin,
                                           VkSubpassContents contents) {
     tracker_.CmdBeginRenderPass(commandBuffer, pRenderPassBegin, contents);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBeginRenderPass(VkCommandBuffer commandBuffer, const VkRenderPassBeginInfo* pRenderPassBegin,
                                            VkSubpassContents contents) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    core_marker_scope_.Begin();
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdNextSubpass(VkCommandBuffer commandBuffer, VkSubpassContents contents) {
@@ -495,18 +528,23 @@ void CommandBuffer::PostCmdNextSubpass(VkCommandBuffer commandBuffer, VkSubpassC
 
 void CommandBuffer::PreCmdEndRenderPass(VkCommandBuffer commandBuffer) {
     tracker_.CmdEndRenderPass(commandBuffer);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdEndRenderPass(VkCommandBuffer commandBuffer) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    EndCoreMarkerScope();
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDeviceMask(VkCommandBuffer commandBuffer, uint32_t deviceMask) {
     tracker_.CmdSetDeviceMask(commandBuffer, deviceMask);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDeviceMask(VkCommandBuffer commandBuffer, uint32_t deviceMask) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdDispatchBase(VkCommandBuffer commandBuffer, uint32_t baseGroupX, uint32_t baseGroupY,
@@ -549,12 +587,15 @@ void CommandBuffer::PostCmdDrawIndexedIndirectCount(VkCommandBuffer commandBuffe
 void CommandBuffer::PreCmdBeginRenderPass2(VkCommandBuffer commandBuffer, const VkRenderPassBeginInfo* pRenderPassBegin,
                                            const VkSubpassBeginInfo* pSubpassBeginInfo) {
     tracker_.CmdBeginRenderPass2(commandBuffer, pRenderPassBegin, pSubpassBeginInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBeginRenderPass2(VkCommandBuffer commandBuffer,
                                             const VkRenderPassBeginInfo* pRenderPassBegin,
                                             const VkSubpassBeginInfo* pSubpassBeginInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    core_marker_scope_.Begin();
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdNextSubpass2(VkCommandBuffer commandBuffer, const VkSubpassBeginInfo* pSubpassBeginInfo,
@@ -569,10 +610,13 @@ void CommandBuffer::PostCmdNextSubpass2(VkCommandBuffer commandBuffer, const VkS
 
 void CommandBuffer::PreCmdEndRenderPass2(VkCommandBuffer commandBuffer, const VkSubpassEndInfo* pSubpassEndInfo) {
     tracker_.CmdEndRenderPass2(commandBuffer, pSubpassEndInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdEndRenderPass2(VkCommandBuffer commandBuffer, const VkSubpassEndInfo* pSubpassEndInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    EndCoreMarkerScope();
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdPipelineBarrier2(VkCommandBuffer commandBuffer, const VkDependencyInfo* pDependencyInfo) {
@@ -675,46 +719,56 @@ void CommandBuffer::PostCmdResolveImage2(VkCommandBuffer commandBuffer, const Vk
 
 void CommandBuffer::PreCmdSetCullMode(VkCommandBuffer commandBuffer, VkCullModeFlags cullMode) {
     tracker_.CmdSetCullMode(commandBuffer, cullMode);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetCullMode(VkCommandBuffer commandBuffer, VkCullModeFlags cullMode) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetFrontFace(VkCommandBuffer commandBuffer, VkFrontFace frontFace) {
     tracker_.CmdSetFrontFace(commandBuffer, frontFace);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetFrontFace(VkCommandBuffer commandBuffer, VkFrontFace frontFace) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetPrimitiveTopology(VkCommandBuffer commandBuffer, VkPrimitiveTopology primitiveTopology) {
     tracker_.CmdSetPrimitiveTopology(commandBuffer, primitiveTopology);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetPrimitiveTopology(VkCommandBuffer commandBuffer, VkPrimitiveTopology primitiveTopology) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetViewportWithCount(VkCommandBuffer commandBuffer, uint32_t viewportCount,
                                                const VkViewport* pViewports) {
     tracker_.CmdSetViewportWithCount(commandBuffer, viewportCount, pViewports);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetViewportWithCount(VkCommandBuffer commandBuffer, uint32_t viewportCount,
                                                 const VkViewport* pViewports) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetScissorWithCount(VkCommandBuffer commandBuffer, uint32_t scissorCount,
                                               const VkRect2D* pScissors) {
     tracker_.CmdSetScissorWithCount(commandBuffer, scissorCount, pScissors);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetScissorWithCount(VkCommandBuffer commandBuffer, uint32_t scissorCount,
                                                const VkRect2D* pScissors) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindVertexBuffers2(VkCommandBuffer commandBuffer, uint32_t firstBinding,
@@ -722,87 +776,107 @@ void CommandBuffer::PreCmdBindVertexBuffers2(VkCommandBuffer commandBuffer, uint
                                              const VkDeviceSize* pOffsets, const VkDeviceSize* pSizes,
                                              const VkDeviceSize* pStrides) {
     tracker_.CmdBindVertexBuffers2(commandBuffer, firstBinding, bindingCount, pBuffers, pOffsets, pSizes, pStrides);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindVertexBuffers2(VkCommandBuffer commandBuffer, uint32_t firstBinding,
                                               uint32_t bindingCount, const VkBuffer* pBuffers,
                                               const VkDeviceSize* pOffsets, const VkDeviceSize* pSizes,
                                               const VkDeviceSize* pStrides) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthTestEnable(VkCommandBuffer commandBuffer, VkBool32 depthTestEnable) {
     tracker_.CmdSetDepthTestEnable(commandBuffer, depthTestEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthTestEnable(VkCommandBuffer commandBuffer, VkBool32 depthTestEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthWriteEnable(VkCommandBuffer commandBuffer, VkBool32 depthWriteEnable) {
     tracker_.CmdSetDepthWriteEnable(commandBuffer, depthWriteEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthWriteEnable(VkCommandBuffer commandBuffer, VkBool32 depthWriteEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthCompareOp(VkCommandBuffer commandBuffer, VkCompareOp depthCompareOp) {
     tracker_.CmdSetDepthCompareOp(commandBuffer, depthCompareOp);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthCompareOp(VkCommandBuffer commandBuffer, VkCompareOp depthCompareOp) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthBoundsTestEnable(VkCommandBuffer commandBuffer, VkBool32 depthBoundsTestEnable) {
     tracker_.CmdSetDepthBoundsTestEnable(commandBuffer, depthBoundsTestEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthBoundsTestEnable(VkCommandBuffer commandBuffer, VkBool32 depthBoundsTestEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetStencilTestEnable(VkCommandBuffer commandBuffer, VkBool32 stencilTestEnable) {
     tracker_.CmdSetStencilTestEnable(commandBuffer, stencilTestEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetStencilTestEnable(VkCommandBuffer commandBuffer, VkBool32 stencilTestEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetStencilOp(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask, VkStencilOp failOp,
                                        VkStencilOp passOp, VkStencilOp depthFailOp, VkCompareOp compareOp) {
     tracker_.CmdSetStencilOp(commandBuffer, faceMask, failOp, passOp, depthFailOp, compareOp);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetStencilOp(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask, VkStencilOp failOp,
                                         VkStencilOp passOp, VkStencilOp depthFailOp, VkCompareOp compareOp) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetRasterizerDiscardEnable(VkCommandBuffer commandBuffer, VkBool32 rasterizerDiscardEnable) {
     tracker_.CmdSetRasterizerDiscardEnable(commandBuffer, rasterizerDiscardEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetRasterizerDiscardEnable(VkCommandBuffer commandBuffer, VkBool32 rasterizerDiscardEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthBiasEnable(VkCommandBuffer commandBuffer, VkBool32 depthBiasEnable) {
     tracker_.CmdSetDepthBiasEnable(commandBuffer, depthBiasEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthBiasEnable(VkCommandBuffer commandBuffer, VkBool32 depthBiasEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetPrimitiveRestartEnable(VkCommandBuffer commandBuffer, VkBool32 primitiveRestartEnable) {
     tracker_.CmdSetPrimitiveRestartEnable(commandBuffer, primitiveRestartEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetPrimitiveRestartEnable(VkCommandBuffer commandBuffer, VkBool32 primitiveRestartEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdPushDescriptorSet(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint,
@@ -810,123 +884,149 @@ void CommandBuffer::PreCmdPushDescriptorSet(VkCommandBuffer commandBuffer, VkPip
                                             const VkWriteDescriptorSet* pDescriptorWrites) {
     tracker_.CmdPushDescriptorSet(commandBuffer, pipelineBindPoint, layout, set, descriptorWriteCount,
                                   pDescriptorWrites);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdPushDescriptorSet(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint,
                                              VkPipelineLayout layout, uint32_t set, uint32_t descriptorWriteCount,
                                              const VkWriteDescriptorSet* pDescriptorWrites) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdPushDescriptorSetWithTemplate(VkCommandBuffer commandBuffer,
                                                         VkDescriptorUpdateTemplate descriptorUpdateTemplate,
                                                         VkPipelineLayout layout, uint32_t set, const void* pData) {
     tracker_.CmdPushDescriptorSetWithTemplate(commandBuffer, descriptorUpdateTemplate, layout, set, pData);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdPushDescriptorSetWithTemplate(VkCommandBuffer commandBuffer,
                                                          VkDescriptorUpdateTemplate descriptorUpdateTemplate,
                                                          VkPipelineLayout layout, uint32_t set, const void* pData) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindDescriptorSets2(VkCommandBuffer commandBuffer,
                                               const VkBindDescriptorSetsInfo* pBindDescriptorSetsInfo) {
     tracker_.CmdBindDescriptorSets2(commandBuffer, pBindDescriptorSetsInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindDescriptorSets2(VkCommandBuffer commandBuffer,
                                                const VkBindDescriptorSetsInfo* pBindDescriptorSetsInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdPushConstants2(VkCommandBuffer commandBuffer, const VkPushConstantsInfo* pPushConstantsInfo) {
     tracker_.CmdPushConstants2(commandBuffer, pPushConstantsInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdPushConstants2(VkCommandBuffer commandBuffer,
                                           const VkPushConstantsInfo* pPushConstantsInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdPushDescriptorSet2(VkCommandBuffer commandBuffer,
                                              const VkPushDescriptorSetInfo* pPushDescriptorSetInfo) {
     tracker_.CmdPushDescriptorSet2(commandBuffer, pPushDescriptorSetInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdPushDescriptorSet2(VkCommandBuffer commandBuffer,
                                               const VkPushDescriptorSetInfo* pPushDescriptorSetInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdPushDescriptorSetWithTemplate2(
     VkCommandBuffer commandBuffer, const VkPushDescriptorSetWithTemplateInfo* pPushDescriptorSetWithTemplateInfo) {
     tracker_.CmdPushDescriptorSetWithTemplate2(commandBuffer, pPushDescriptorSetWithTemplateInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdPushDescriptorSetWithTemplate2(
     VkCommandBuffer commandBuffer, const VkPushDescriptorSetWithTemplateInfo* pPushDescriptorSetWithTemplateInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetLineStipple(VkCommandBuffer commandBuffer, uint32_t lineStippleFactor,
                                          uint16_t lineStipplePattern) {
     tracker_.CmdSetLineStipple(commandBuffer, lineStippleFactor, lineStipplePattern);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetLineStipple(VkCommandBuffer commandBuffer, uint32_t lineStippleFactor,
                                           uint16_t lineStipplePattern) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindIndexBuffer2(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset,
                                            VkDeviceSize size, VkIndexType indexType) {
     tracker_.CmdBindIndexBuffer2(commandBuffer, buffer, offset, size, indexType);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindIndexBuffer2(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset,
                                             VkDeviceSize size, VkIndexType indexType) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetRenderingAttachmentLocations(VkCommandBuffer commandBuffer,
                                                           const VkRenderingAttachmentLocationInfo* pLocationInfo) {
     tracker_.CmdSetRenderingAttachmentLocations(commandBuffer, pLocationInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetRenderingAttachmentLocations(VkCommandBuffer commandBuffer,
                                                            const VkRenderingAttachmentLocationInfo* pLocationInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetRenderingInputAttachmentIndices(
     VkCommandBuffer commandBuffer, const VkRenderingInputAttachmentIndexInfo* pInputAttachmentIndexInfo) {
     tracker_.CmdSetRenderingInputAttachmentIndices(commandBuffer, pInputAttachmentIndexInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetRenderingInputAttachmentIndices(
     VkCommandBuffer commandBuffer, const VkRenderingInputAttachmentIndexInfo* pInputAttachmentIndexInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBeginVideoCodingKHR(VkCommandBuffer commandBuffer,
                                               const VkVideoBeginCodingInfoKHR* pBeginInfo) {
     tracker_.CmdBeginVideoCodingKHR(commandBuffer, pBeginInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBeginVideoCodingKHR(VkCommandBuffer commandBuffer,
                                                const VkVideoBeginCodingInfoKHR* pBeginInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    core_marker_scope_.Begin();
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdEndVideoCodingKHR(VkCommandBuffer commandBuffer,
                                             const VkVideoEndCodingInfoKHR* pEndCodingInfo) {
     tracker_.CmdEndVideoCodingKHR(commandBuffer, pEndCodingInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdEndVideoCodingKHR(VkCommandBuffer commandBuffer,
                                              const VkVideoEndCodingInfoKHR* pEndCodingInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    EndCoreMarkerScope();
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdControlVideoCodingKHR(VkCommandBuffer commandBuffer,
@@ -949,10 +1049,12 @@ void CommandBuffer::PostCmdDecodeVideoKHR(VkCommandBuffer commandBuffer, const V
 
 void CommandBuffer::PreCmdSetDeviceMaskKHR(VkCommandBuffer commandBuffer, uint32_t deviceMask) {
     tracker_.CmdSetDeviceMaskKHR(commandBuffer, deviceMask);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDeviceMaskKHR(VkCommandBuffer commandBuffer, uint32_t deviceMask) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdDispatchBaseKHR(VkCommandBuffer commandBuffer, uint32_t baseGroupX, uint32_t baseGroupY,
@@ -973,36 +1075,43 @@ void CommandBuffer::PreCmdPushDescriptorSetKHR(VkCommandBuffer commandBuffer, Vk
                                                const VkWriteDescriptorSet* pDescriptorWrites) {
     tracker_.CmdPushDescriptorSetKHR(commandBuffer, pipelineBindPoint, layout, set, descriptorWriteCount,
                                      pDescriptorWrites);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdPushDescriptorSetKHR(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint,
                                                 VkPipelineLayout layout, uint32_t set, uint32_t descriptorWriteCount,
                                                 const VkWriteDescriptorSet* pDescriptorWrites) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdPushDescriptorSetWithTemplateKHR(VkCommandBuffer commandBuffer,
                                                            VkDescriptorUpdateTemplate descriptorUpdateTemplate,
                                                            VkPipelineLayout layout, uint32_t set, const void* pData) {
     tracker_.CmdPushDescriptorSetWithTemplateKHR(commandBuffer, descriptorUpdateTemplate, layout, set, pData);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdPushDescriptorSetWithTemplateKHR(VkCommandBuffer commandBuffer,
                                                             VkDescriptorUpdateTemplate descriptorUpdateTemplate,
                                                             VkPipelineLayout layout, uint32_t set, const void* pData) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBeginRenderPass2KHR(VkCommandBuffer commandBuffer,
                                               const VkRenderPassBeginInfo* pRenderPassBegin,
                                               const VkSubpassBeginInfo* pSubpassBeginInfo) {
     tracker_.CmdBeginRenderPass2KHR(commandBuffer, pRenderPassBegin, pSubpassBeginInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBeginRenderPass2KHR(VkCommandBuffer commandBuffer,
                                                const VkRenderPassBeginInfo* pRenderPassBegin,
                                                const VkSubpassBeginInfo* pSubpassBeginInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    core_marker_scope_.Begin();
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdNextSubpass2KHR(VkCommandBuffer commandBuffer, const VkSubpassBeginInfo* pSubpassBeginInfo,
@@ -1017,10 +1126,13 @@ void CommandBuffer::PostCmdNextSubpass2KHR(VkCommandBuffer commandBuffer, const 
 
 void CommandBuffer::PreCmdEndRenderPass2KHR(VkCommandBuffer commandBuffer, const VkSubpassEndInfo* pSubpassEndInfo) {
     tracker_.CmdEndRenderPass2KHR(commandBuffer, pSubpassEndInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdEndRenderPass2KHR(VkCommandBuffer commandBuffer, const VkSubpassEndInfo* pSubpassEndInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    EndCoreMarkerScope();
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdDrawIndirectCountKHR(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset,
@@ -1054,31 +1166,37 @@ void CommandBuffer::PostCmdDrawIndexedIndirectCountKHR(VkCommandBuffer commandBu
 void CommandBuffer::PreCmdSetFragmentShadingRateKHR(VkCommandBuffer commandBuffer, const VkExtent2D* pFragmentSize,
                                                     const VkFragmentShadingRateCombinerOpKHR combinerOps[2]) {
     tracker_.CmdSetFragmentShadingRateKHR(commandBuffer, pFragmentSize, combinerOps);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetFragmentShadingRateKHR(VkCommandBuffer commandBuffer, const VkExtent2D* pFragmentSize,
                                                      const VkFragmentShadingRateCombinerOpKHR combinerOps[2]) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetRenderingAttachmentLocationsKHR(VkCommandBuffer commandBuffer,
                                                              const VkRenderingAttachmentLocationInfo* pLocationInfo) {
     tracker_.CmdSetRenderingAttachmentLocationsKHR(commandBuffer, pLocationInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetRenderingAttachmentLocationsKHR(VkCommandBuffer commandBuffer,
                                                               const VkRenderingAttachmentLocationInfo* pLocationInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetRenderingInputAttachmentIndicesKHR(
     VkCommandBuffer commandBuffer, const VkRenderingInputAttachmentIndexInfo* pInputAttachmentIndexInfo) {
     tracker_.CmdSetRenderingInputAttachmentIndicesKHR(commandBuffer, pInputAttachmentIndexInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetRenderingInputAttachmentIndicesKHR(
     VkCommandBuffer commandBuffer, const VkRenderingInputAttachmentIndexInfo* pInputAttachmentIndexInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdEncodeVideoKHR(VkCommandBuffer commandBuffer, const VkVideoEncodeInfoKHR* pEncodeInfo) {
@@ -1202,83 +1320,99 @@ void CommandBuffer::PostCmdTraceRaysIndirect2KHR(VkCommandBuffer commandBuffer, 
 void CommandBuffer::PreCmdBindIndexBuffer2KHR(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset,
                                               VkDeviceSize size, VkIndexType indexType) {
     tracker_.CmdBindIndexBuffer2KHR(commandBuffer, buffer, offset, size, indexType);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindIndexBuffer2KHR(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset,
                                                VkDeviceSize size, VkIndexType indexType) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetLineStippleKHR(VkCommandBuffer commandBuffer, uint32_t lineStippleFactor,
                                             uint16_t lineStipplePattern) {
     tracker_.CmdSetLineStippleKHR(commandBuffer, lineStippleFactor, lineStipplePattern);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetLineStippleKHR(VkCommandBuffer commandBuffer, uint32_t lineStippleFactor,
                                              uint16_t lineStipplePattern) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindDescriptorSets2KHR(VkCommandBuffer commandBuffer,
                                                  const VkBindDescriptorSetsInfo* pBindDescriptorSetsInfo) {
     tracker_.CmdBindDescriptorSets2KHR(commandBuffer, pBindDescriptorSetsInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindDescriptorSets2KHR(VkCommandBuffer commandBuffer,
                                                   const VkBindDescriptorSetsInfo* pBindDescriptorSetsInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdPushConstants2KHR(VkCommandBuffer commandBuffer,
                                             const VkPushConstantsInfo* pPushConstantsInfo) {
     tracker_.CmdPushConstants2KHR(commandBuffer, pPushConstantsInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdPushConstants2KHR(VkCommandBuffer commandBuffer,
                                              const VkPushConstantsInfo* pPushConstantsInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdPushDescriptorSet2KHR(VkCommandBuffer commandBuffer,
                                                 const VkPushDescriptorSetInfo* pPushDescriptorSetInfo) {
     tracker_.CmdPushDescriptorSet2KHR(commandBuffer, pPushDescriptorSetInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdPushDescriptorSet2KHR(VkCommandBuffer commandBuffer,
                                                  const VkPushDescriptorSetInfo* pPushDescriptorSetInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdPushDescriptorSetWithTemplate2KHR(
     VkCommandBuffer commandBuffer, const VkPushDescriptorSetWithTemplateInfo* pPushDescriptorSetWithTemplateInfo) {
     tracker_.CmdPushDescriptorSetWithTemplate2KHR(commandBuffer, pPushDescriptorSetWithTemplateInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdPushDescriptorSetWithTemplate2KHR(
     VkCommandBuffer commandBuffer, const VkPushDescriptorSetWithTemplateInfo* pPushDescriptorSetWithTemplateInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDescriptorBufferOffsets2EXT(
     VkCommandBuffer commandBuffer, const VkSetDescriptorBufferOffsetsInfoEXT* pSetDescriptorBufferOffsetsInfo) {
     tracker_.CmdSetDescriptorBufferOffsets2EXT(commandBuffer, pSetDescriptorBufferOffsetsInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDescriptorBufferOffsets2EXT(
     VkCommandBuffer commandBuffer, const VkSetDescriptorBufferOffsetsInfoEXT* pSetDescriptorBufferOffsetsInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindDescriptorBufferEmbeddedSamplers2EXT(
     VkCommandBuffer commandBuffer,
     const VkBindDescriptorBufferEmbeddedSamplersInfoEXT* pBindDescriptorBufferEmbeddedSamplersInfo) {
     tracker_.CmdBindDescriptorBufferEmbeddedSamplers2EXT(commandBuffer, pBindDescriptorBufferEmbeddedSamplersInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindDescriptorBufferEmbeddedSamplers2EXT(
     VkCommandBuffer commandBuffer,
     const VkBindDescriptorBufferEmbeddedSamplersInfoEXT* pBindDescriptorBufferEmbeddedSamplersInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdCopyMemoryIndirectKHR(VkCommandBuffer commandBuffer,
@@ -1304,51 +1438,62 @@ void CommandBuffer::PostCmdCopyMemoryToImageIndirectKHR(
 void CommandBuffer::PreCmdEndRendering2KHR(VkCommandBuffer commandBuffer,
                                            const VkRenderingEndInfoKHR* pRenderingEndInfo) {
     tracker_.CmdEndRendering2KHR(commandBuffer, pRenderingEndInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdEndRendering2KHR(VkCommandBuffer commandBuffer,
                                             const VkRenderingEndInfoKHR* pRenderingEndInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    EndCoreMarkerScope();
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdDebugMarkerBeginEXT(VkCommandBuffer commandBuffer,
                                               const VkDebugMarkerMarkerInfoEXT* pMarkerInfo) {
     tracker_.CmdDebugMarkerBeginEXT(commandBuffer, pMarkerInfo);
-    WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdDebugMarkerBeginEXT(VkCommandBuffer commandBuffer,
                                                const VkDebugMarkerMarkerInfoEXT* pMarkerInfo) {
-    WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdDebugMarkerEndEXT(VkCommandBuffer commandBuffer) {
     tracker_.CmdDebugMarkerEndEXT(commandBuffer);
-    WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdDebugMarkerEndEXT(VkCommandBuffer commandBuffer) {
-    WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdDebugMarkerInsertEXT(VkCommandBuffer commandBuffer,
                                                const VkDebugMarkerMarkerInfoEXT* pMarkerInfo) {
     tracker_.CmdDebugMarkerInsertEXT(commandBuffer, pMarkerInfo);
-    WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdDebugMarkerInsertEXT(VkCommandBuffer commandBuffer,
                                                 const VkDebugMarkerMarkerInfoEXT* pMarkerInfo) {
-    WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindTransformFeedbackBuffersEXT(VkCommandBuffer commandBuffer, uint32_t firstBinding,
                                                           uint32_t bindingCount, const VkBuffer* pBuffers,
                                                           const VkDeviceSize* pOffsets, const VkDeviceSize* pSizes) {
     tracker_.CmdBindTransformFeedbackBuffersEXT(commandBuffer, firstBinding, bindingCount, pBuffers, pOffsets, pSizes);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindTransformFeedbackBuffersEXT(VkCommandBuffer commandBuffer, uint32_t firstBinding,
                                                            uint32_t bindingCount, const VkBuffer* pBuffers,
                                                            const VkDeviceSize* pOffsets, const VkDeviceSize* pSizes) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBeginTransformFeedbackEXT(VkCommandBuffer commandBuffer, uint32_t firstCounterBuffer,
@@ -1356,12 +1501,14 @@ void CommandBuffer::PreCmdBeginTransformFeedbackEXT(VkCommandBuffer commandBuffe
                                                     const VkDeviceSize* pCounterBufferOffsets) {
     tracker_.CmdBeginTransformFeedbackEXT(commandBuffer, firstCounterBuffer, counterBufferCount, pCounterBuffers,
                                           pCounterBufferOffsets);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBeginTransformFeedbackEXT(VkCommandBuffer commandBuffer, uint32_t firstCounterBuffer,
                                                      uint32_t counterBufferCount, const VkBuffer* pCounterBuffers,
                                                      const VkDeviceSize* pCounterBufferOffsets) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdEndTransformFeedbackEXT(VkCommandBuffer commandBuffer, uint32_t firstCounterBuffer,
@@ -1369,12 +1516,14 @@ void CommandBuffer::PreCmdEndTransformFeedbackEXT(VkCommandBuffer commandBuffer,
                                                   const VkDeviceSize* pCounterBufferOffsets) {
     tracker_.CmdEndTransformFeedbackEXT(commandBuffer, firstCounterBuffer, counterBufferCount, pCounterBuffers,
                                         pCounterBufferOffsets);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdEndTransformFeedbackEXT(VkCommandBuffer commandBuffer, uint32_t firstCounterBuffer,
                                                    uint32_t counterBufferCount, const VkBuffer* pCounterBuffers,
                                                    const VkDeviceSize* pCounterBufferOffsets) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBeginQueryIndexedEXT(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint32_t query,
@@ -1470,69 +1619,83 @@ void CommandBuffer::PreCmdSetViewportWScalingNV(VkCommandBuffer commandBuffer, u
                                                 uint32_t viewportCount,
                                                 const VkViewportWScalingNV* pViewportWScalings) {
     tracker_.CmdSetViewportWScalingNV(commandBuffer, firstViewport, viewportCount, pViewportWScalings);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetViewportWScalingNV(VkCommandBuffer commandBuffer, uint32_t firstViewport,
                                                  uint32_t viewportCount,
                                                  const VkViewportWScalingNV* pViewportWScalings) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDiscardRectangleEXT(VkCommandBuffer commandBuffer, uint32_t firstDiscardRectangle,
                                                  uint32_t discardRectangleCount, const VkRect2D* pDiscardRectangles) {
     tracker_.CmdSetDiscardRectangleEXT(commandBuffer, firstDiscardRectangle, discardRectangleCount, pDiscardRectangles);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDiscardRectangleEXT(VkCommandBuffer commandBuffer, uint32_t firstDiscardRectangle,
                                                   uint32_t discardRectangleCount, const VkRect2D* pDiscardRectangles) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDiscardRectangleEnableEXT(VkCommandBuffer commandBuffer, VkBool32 discardRectangleEnable) {
     tracker_.CmdSetDiscardRectangleEnableEXT(commandBuffer, discardRectangleEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDiscardRectangleEnableEXT(VkCommandBuffer commandBuffer,
                                                         VkBool32 discardRectangleEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDiscardRectangleModeEXT(VkCommandBuffer commandBuffer,
                                                      VkDiscardRectangleModeEXT discardRectangleMode) {
     tracker_.CmdSetDiscardRectangleModeEXT(commandBuffer, discardRectangleMode);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDiscardRectangleModeEXT(VkCommandBuffer commandBuffer,
                                                       VkDiscardRectangleModeEXT discardRectangleMode) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBeginDebugUtilsLabelEXT(VkCommandBuffer commandBuffer,
                                                   const VkDebugUtilsLabelEXT* pLabelInfo) {
     tracker_.CmdBeginDebugUtilsLabelEXT(commandBuffer, pLabelInfo);
-    WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBeginDebugUtilsLabelEXT(VkCommandBuffer commandBuffer,
                                                    const VkDebugUtilsLabelEXT* pLabelInfo) {
-    WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdEndDebugUtilsLabelEXT(VkCommandBuffer commandBuffer) {
     tracker_.CmdEndDebugUtilsLabelEXT(commandBuffer);
-    WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdEndDebugUtilsLabelEXT(VkCommandBuffer commandBuffer) {
-    WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdInsertDebugUtilsLabelEXT(VkCommandBuffer commandBuffer,
                                                    const VkDebugUtilsLabelEXT* pLabelInfo) {
     tracker_.CmdInsertDebugUtilsLabelEXT(commandBuffer, pLabelInfo);
-    WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdInsertDebugUtilsLabelEXT(VkCommandBuffer commandBuffer,
                                                     const VkDebugUtilsLabelEXT* pLabelInfo) {
-    WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 #ifdef VK_ENABLE_BETA_EXTENSIONS
@@ -1587,58 +1750,70 @@ void CommandBuffer::PostCmdDispatchGraphIndirectCountAMDX(VkCommandBuffer comman
 
 void CommandBuffer::PreCmdBindSamplerHeapEXT(VkCommandBuffer commandBuffer, const VkBindHeapInfoEXT* pBindInfo) {
     tracker_.CmdBindSamplerHeapEXT(commandBuffer, pBindInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindSamplerHeapEXT(VkCommandBuffer commandBuffer, const VkBindHeapInfoEXT* pBindInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindResourceHeapEXT(VkCommandBuffer commandBuffer, const VkBindHeapInfoEXT* pBindInfo) {
     tracker_.CmdBindResourceHeapEXT(commandBuffer, pBindInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindResourceHeapEXT(VkCommandBuffer commandBuffer, const VkBindHeapInfoEXT* pBindInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdPushDataEXT(VkCommandBuffer commandBuffer, const VkPushDataInfoEXT* pPushDataInfo) {
     tracker_.CmdPushDataEXT(commandBuffer, pPushDataInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdPushDataEXT(VkCommandBuffer commandBuffer, const VkPushDataInfoEXT* pPushDataInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetSampleLocationsEXT(VkCommandBuffer commandBuffer,
                                                 const VkSampleLocationsInfoEXT* pSampleLocationsInfo) {
     tracker_.CmdSetSampleLocationsEXT(commandBuffer, pSampleLocationsInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetSampleLocationsEXT(VkCommandBuffer commandBuffer,
                                                  const VkSampleLocationsInfoEXT* pSampleLocationsInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindShadingRateImageNV(VkCommandBuffer commandBuffer, VkImageView imageView,
                                                  VkImageLayout imageLayout) {
     tracker_.CmdBindShadingRateImageNV(commandBuffer, imageView, imageLayout);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindShadingRateImageNV(VkCommandBuffer commandBuffer, VkImageView imageView,
                                                   VkImageLayout imageLayout) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetViewportShadingRatePaletteNV(VkCommandBuffer commandBuffer, uint32_t firstViewport,
                                                           uint32_t viewportCount,
                                                           const VkShadingRatePaletteNV* pShadingRatePalettes) {
     tracker_.CmdSetViewportShadingRatePaletteNV(commandBuffer, firstViewport, viewportCount, pShadingRatePalettes);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetViewportShadingRatePaletteNV(VkCommandBuffer commandBuffer, uint32_t firstViewport,
                                                            uint32_t viewportCount,
                                                            const VkShadingRatePaletteNV* pShadingRatePalettes) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetCoarseSampleOrderNV(VkCommandBuffer commandBuffer,
@@ -1646,13 +1821,15 @@ void CommandBuffer::PreCmdSetCoarseSampleOrderNV(VkCommandBuffer commandBuffer,
                                                  uint32_t customSampleOrderCount,
                                                  const VkCoarseSampleOrderCustomNV* pCustomSampleOrders) {
     tracker_.CmdSetCoarseSampleOrderNV(commandBuffer, sampleOrderType, customSampleOrderCount, pCustomSampleOrders);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetCoarseSampleOrderNV(VkCommandBuffer commandBuffer,
                                                   VkCoarseSampleOrderTypeNV sampleOrderType,
                                                   uint32_t customSampleOrderCount,
                                                   const VkCoarseSampleOrderCustomNV* pCustomSampleOrders) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBuildAccelerationStructureNV(VkCommandBuffer commandBuffer,
@@ -1785,22 +1962,26 @@ void CommandBuffer::PreCmdSetExclusiveScissorEnableNV(VkCommandBuffer commandBuf
                                                       const VkBool32* pExclusiveScissorEnables) {
     tracker_.CmdSetExclusiveScissorEnableNV(commandBuffer, firstExclusiveScissor, exclusiveScissorCount,
                                             pExclusiveScissorEnables);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetExclusiveScissorEnableNV(VkCommandBuffer commandBuffer, uint32_t firstExclusiveScissor,
                                                        uint32_t exclusiveScissorCount,
                                                        const VkBool32* pExclusiveScissorEnables) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetExclusiveScissorNV(VkCommandBuffer commandBuffer, uint32_t firstExclusiveScissor,
                                                 uint32_t exclusiveScissorCount, const VkRect2D* pExclusiveScissors) {
     tracker_.CmdSetExclusiveScissorNV(commandBuffer, firstExclusiveScissor, exclusiveScissorCount, pExclusiveScissors);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetExclusiveScissorNV(VkCommandBuffer commandBuffer, uint32_t firstExclusiveScissor,
                                                  uint32_t exclusiveScissorCount, const VkRect2D* pExclusiveScissors) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetCheckpointNV(VkCommandBuffer commandBuffer, const void* pCheckpointMarker) {
@@ -1840,70 +2021,84 @@ VkResult CommandBuffer::PostCmdSetPerformanceStreamMarkerINTEL(VkCommandBuffer c
 VkResult CommandBuffer::PreCmdSetPerformanceOverrideINTEL(VkCommandBuffer commandBuffer,
                                                           const VkPerformanceOverrideInfoINTEL* pOverrideInfo) {
     tracker_.CmdSetPerformanceOverrideINTEL(commandBuffer, pOverrideInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
     return VK_SUCCESS;
 }
 VkResult CommandBuffer::PostCmdSetPerformanceOverrideINTEL(VkCommandBuffer commandBuffer,
                                                            const VkPerformanceOverrideInfoINTEL* pOverrideInfo,
                                                            VkResult result) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
     return result;
 }
 
 void CommandBuffer::PreCmdSetLineStippleEXT(VkCommandBuffer commandBuffer, uint32_t lineStippleFactor,
                                             uint16_t lineStipplePattern) {
     tracker_.CmdSetLineStippleEXT(commandBuffer, lineStippleFactor, lineStipplePattern);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetLineStippleEXT(VkCommandBuffer commandBuffer, uint32_t lineStippleFactor,
                                              uint16_t lineStipplePattern) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetCullModeEXT(VkCommandBuffer commandBuffer, VkCullModeFlags cullMode) {
     tracker_.CmdSetCullModeEXT(commandBuffer, cullMode);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetCullModeEXT(VkCommandBuffer commandBuffer, VkCullModeFlags cullMode) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetFrontFaceEXT(VkCommandBuffer commandBuffer, VkFrontFace frontFace) {
     tracker_.CmdSetFrontFaceEXT(commandBuffer, frontFace);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetFrontFaceEXT(VkCommandBuffer commandBuffer, VkFrontFace frontFace) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetPrimitiveTopologyEXT(VkCommandBuffer commandBuffer,
                                                   VkPrimitiveTopology primitiveTopology) {
     tracker_.CmdSetPrimitiveTopologyEXT(commandBuffer, primitiveTopology);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetPrimitiveTopologyEXT(VkCommandBuffer commandBuffer,
                                                    VkPrimitiveTopology primitiveTopology) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetViewportWithCountEXT(VkCommandBuffer commandBuffer, uint32_t viewportCount,
                                                   const VkViewport* pViewports) {
     tracker_.CmdSetViewportWithCountEXT(commandBuffer, viewportCount, pViewports);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetViewportWithCountEXT(VkCommandBuffer commandBuffer, uint32_t viewportCount,
                                                    const VkViewport* pViewports) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetScissorWithCountEXT(VkCommandBuffer commandBuffer, uint32_t scissorCount,
                                                  const VkRect2D* pScissors) {
     tracker_.CmdSetScissorWithCountEXT(commandBuffer, scissorCount, pScissors);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetScissorWithCountEXT(VkCommandBuffer commandBuffer, uint32_t scissorCount,
                                                   const VkRect2D* pScissors) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindVertexBuffers2EXT(VkCommandBuffer commandBuffer, uint32_t firstBinding,
@@ -1911,65 +2106,79 @@ void CommandBuffer::PreCmdBindVertexBuffers2EXT(VkCommandBuffer commandBuffer, u
                                                 const VkDeviceSize* pOffsets, const VkDeviceSize* pSizes,
                                                 const VkDeviceSize* pStrides) {
     tracker_.CmdBindVertexBuffers2EXT(commandBuffer, firstBinding, bindingCount, pBuffers, pOffsets, pSizes, pStrides);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindVertexBuffers2EXT(VkCommandBuffer commandBuffer, uint32_t firstBinding,
                                                  uint32_t bindingCount, const VkBuffer* pBuffers,
                                                  const VkDeviceSize* pOffsets, const VkDeviceSize* pSizes,
                                                  const VkDeviceSize* pStrides) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthTestEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthTestEnable) {
     tracker_.CmdSetDepthTestEnableEXT(commandBuffer, depthTestEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthTestEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthTestEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthWriteEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthWriteEnable) {
     tracker_.CmdSetDepthWriteEnableEXT(commandBuffer, depthWriteEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthWriteEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthWriteEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthCompareOpEXT(VkCommandBuffer commandBuffer, VkCompareOp depthCompareOp) {
     tracker_.CmdSetDepthCompareOpEXT(commandBuffer, depthCompareOp);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthCompareOpEXT(VkCommandBuffer commandBuffer, VkCompareOp depthCompareOp) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthBoundsTestEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthBoundsTestEnable) {
     tracker_.CmdSetDepthBoundsTestEnableEXT(commandBuffer, depthBoundsTestEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthBoundsTestEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthBoundsTestEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetStencilTestEnableEXT(VkCommandBuffer commandBuffer, VkBool32 stencilTestEnable) {
     tracker_.CmdSetStencilTestEnableEXT(commandBuffer, stencilTestEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetStencilTestEnableEXT(VkCommandBuffer commandBuffer, VkBool32 stencilTestEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetStencilOpEXT(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask,
                                           VkStencilOp failOp, VkStencilOp passOp, VkStencilOp depthFailOp,
                                           VkCompareOp compareOp) {
     tracker_.CmdSetStencilOpEXT(commandBuffer, faceMask, failOp, passOp, depthFailOp, compareOp);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetStencilOpEXT(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask,
                                            VkStencilOp failOp, VkStencilOp passOp, VkStencilOp depthFailOp,
                                            VkCompareOp compareOp) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdPreprocessGeneratedCommandsNV(VkCommandBuffer commandBuffer,
@@ -1996,20 +2205,24 @@ void CommandBuffer::PreCmdBindPipelineShaderGroupNV(VkCommandBuffer commandBuffe
                                                     VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline,
                                                     uint32_t groupIndex) {
     tracker_.CmdBindPipelineShaderGroupNV(commandBuffer, pipelineBindPoint, pipeline, groupIndex);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindPipelineShaderGroupNV(VkCommandBuffer commandBuffer,
                                                      VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline,
                                                      uint32_t groupIndex) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthBias2EXT(VkCommandBuffer commandBuffer, const VkDepthBiasInfoEXT* pDepthBiasInfo) {
     tracker_.CmdSetDepthBias2EXT(commandBuffer, pDepthBiasInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthBias2EXT(VkCommandBuffer commandBuffer, const VkDepthBiasInfoEXT* pDepthBiasInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 #ifdef VK_ENABLE_BETA_EXTENSIONS
@@ -2035,31 +2248,37 @@ void CommandBuffer::PostCmdDispatchTileQCOM(VkCommandBuffer commandBuffer,
 void CommandBuffer::PreCmdBeginPerTileExecutionQCOM(VkCommandBuffer commandBuffer,
                                                     const VkPerTileBeginInfoQCOM* pPerTileBeginInfo) {
     tracker_.CmdBeginPerTileExecutionQCOM(commandBuffer, pPerTileBeginInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBeginPerTileExecutionQCOM(VkCommandBuffer commandBuffer,
                                                      const VkPerTileBeginInfoQCOM* pPerTileBeginInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdEndPerTileExecutionQCOM(VkCommandBuffer commandBuffer,
                                                   const VkPerTileEndInfoQCOM* pPerTileEndInfo) {
     tracker_.CmdEndPerTileExecutionQCOM(commandBuffer, pPerTileEndInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdEndPerTileExecutionQCOM(VkCommandBuffer commandBuffer,
                                                    const VkPerTileEndInfoQCOM* pPerTileEndInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindDescriptorBuffersEXT(VkCommandBuffer commandBuffer, uint32_t bufferCount,
                                                    const VkDescriptorBufferBindingInfoEXT* pBindingInfos) {
     tracker_.CmdBindDescriptorBuffersEXT(commandBuffer, bufferCount, pBindingInfos);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindDescriptorBuffersEXT(VkCommandBuffer commandBuffer, uint32_t bufferCount,
                                                     const VkDescriptorBufferBindingInfoEXT* pBindingInfos) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDescriptorBufferOffsetsEXT(VkCommandBuffer commandBuffer,
@@ -2068,37 +2287,43 @@ void CommandBuffer::PreCmdSetDescriptorBufferOffsetsEXT(VkCommandBuffer commandB
                                                         const uint32_t* pBufferIndices, const VkDeviceSize* pOffsets) {
     tracker_.CmdSetDescriptorBufferOffsetsEXT(commandBuffer, pipelineBindPoint, layout, firstSet, setCount,
                                               pBufferIndices, pOffsets);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDescriptorBufferOffsetsEXT(VkCommandBuffer commandBuffer,
                                                          VkPipelineBindPoint pipelineBindPoint, VkPipelineLayout layout,
                                                          uint32_t firstSet, uint32_t setCount,
                                                          const uint32_t* pBufferIndices, const VkDeviceSize* pOffsets) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindDescriptorBufferEmbeddedSamplersEXT(VkCommandBuffer commandBuffer,
                                                                   VkPipelineBindPoint pipelineBindPoint,
                                                                   VkPipelineLayout layout, uint32_t set) {
     tracker_.CmdBindDescriptorBufferEmbeddedSamplersEXT(commandBuffer, pipelineBindPoint, layout, set);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindDescriptorBufferEmbeddedSamplersEXT(VkCommandBuffer commandBuffer,
                                                                    VkPipelineBindPoint pipelineBindPoint,
                                                                    VkPipelineLayout layout, uint32_t set) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetFragmentShadingRateEnumNV(VkCommandBuffer commandBuffer,
                                                        VkFragmentShadingRateNV shadingRate,
                                                        const VkFragmentShadingRateCombinerOpKHR combinerOps[2]) {
     tracker_.CmdSetFragmentShadingRateEnumNV(commandBuffer, shadingRate, combinerOps);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetFragmentShadingRateEnumNV(VkCommandBuffer commandBuffer,
                                                         VkFragmentShadingRateNV shadingRate,
                                                         const VkFragmentShadingRateCombinerOpKHR combinerOps[2]) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetVertexInputEXT(VkCommandBuffer commandBuffer, uint32_t vertexBindingDescriptionCount,
@@ -2107,13 +2332,15 @@ void CommandBuffer::PreCmdSetVertexInputEXT(VkCommandBuffer commandBuffer, uint3
                                             const VkVertexInputAttributeDescription2EXT* pVertexAttributeDescriptions) {
     tracker_.CmdSetVertexInputEXT(commandBuffer, vertexBindingDescriptionCount, pVertexBindingDescriptions,
                                   vertexAttributeDescriptionCount, pVertexAttributeDescriptions);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetVertexInputEXT(
     VkCommandBuffer commandBuffer, uint32_t vertexBindingDescriptionCount,
     const VkVertexInputBindingDescription2EXT* pVertexBindingDescriptions, uint32_t vertexAttributeDescriptionCount,
     const VkVertexInputAttributeDescription2EXT* pVertexAttributeDescriptions) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSubpassShadingHUAWEI(VkCommandBuffer commandBuffer) {
@@ -2127,64 +2354,78 @@ void CommandBuffer::PostCmdSubpassShadingHUAWEI(VkCommandBuffer commandBuffer) {
 void CommandBuffer::PreCmdBindInvocationMaskHUAWEI(VkCommandBuffer commandBuffer, VkImageView imageView,
                                                    VkImageLayout imageLayout) {
     tracker_.CmdBindInvocationMaskHUAWEI(commandBuffer, imageView, imageLayout);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindInvocationMaskHUAWEI(VkCommandBuffer commandBuffer, VkImageView imageView,
                                                     VkImageLayout imageLayout) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetPatchControlPointsEXT(VkCommandBuffer commandBuffer, uint32_t patchControlPoints) {
     tracker_.CmdSetPatchControlPointsEXT(commandBuffer, patchControlPoints);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetPatchControlPointsEXT(VkCommandBuffer commandBuffer, uint32_t patchControlPoints) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetRasterizerDiscardEnableEXT(VkCommandBuffer commandBuffer,
                                                         VkBool32 rasterizerDiscardEnable) {
     tracker_.CmdSetRasterizerDiscardEnableEXT(commandBuffer, rasterizerDiscardEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetRasterizerDiscardEnableEXT(VkCommandBuffer commandBuffer,
                                                          VkBool32 rasterizerDiscardEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthBiasEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthBiasEnable) {
     tracker_.CmdSetDepthBiasEnableEXT(commandBuffer, depthBiasEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthBiasEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthBiasEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetLogicOpEXT(VkCommandBuffer commandBuffer, VkLogicOp logicOp) {
     tracker_.CmdSetLogicOpEXT(commandBuffer, logicOp);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetLogicOpEXT(VkCommandBuffer commandBuffer, VkLogicOp logicOp) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetPrimitiveRestartEnableEXT(VkCommandBuffer commandBuffer, VkBool32 primitiveRestartEnable) {
     tracker_.CmdSetPrimitiveRestartEnableEXT(commandBuffer, primitiveRestartEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetPrimitiveRestartEnableEXT(VkCommandBuffer commandBuffer,
                                                         VkBool32 primitiveRestartEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetColorWriteEnableEXT(VkCommandBuffer commandBuffer, uint32_t attachmentCount,
                                                  const VkBool32* pColorWriteEnables) {
     tracker_.CmdSetColorWriteEnableEXT(commandBuffer, attachmentCount, pColorWriteEnables);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetColorWriteEnableEXT(VkCommandBuffer commandBuffer, uint32_t attachmentCount,
                                                   const VkBool32* pColorWriteEnables) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdDrawMultiEXT(VkCommandBuffer commandBuffer, uint32_t drawCount,
@@ -2344,294 +2585,356 @@ void CommandBuffer::PostCmdUpdatePipelineIndirectBufferNV(VkCommandBuffer comman
 
 void CommandBuffer::PreCmdSetDepthClampEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthClampEnable) {
     tracker_.CmdSetDepthClampEnableEXT(commandBuffer, depthClampEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthClampEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthClampEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetPolygonModeEXT(VkCommandBuffer commandBuffer, VkPolygonMode polygonMode) {
     tracker_.CmdSetPolygonModeEXT(commandBuffer, polygonMode);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetPolygonModeEXT(VkCommandBuffer commandBuffer, VkPolygonMode polygonMode) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetRasterizationSamplesEXT(VkCommandBuffer commandBuffer,
                                                      VkSampleCountFlagBits rasterizationSamples) {
     tracker_.CmdSetRasterizationSamplesEXT(commandBuffer, rasterizationSamples);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetRasterizationSamplesEXT(VkCommandBuffer commandBuffer,
                                                       VkSampleCountFlagBits rasterizationSamples) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetSampleMaskEXT(VkCommandBuffer commandBuffer, VkSampleCountFlagBits samples,
                                            const VkSampleMask* pSampleMask) {
     tracker_.CmdSetSampleMaskEXT(commandBuffer, samples, pSampleMask);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetSampleMaskEXT(VkCommandBuffer commandBuffer, VkSampleCountFlagBits samples,
                                             const VkSampleMask* pSampleMask) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetAlphaToCoverageEnableEXT(VkCommandBuffer commandBuffer, VkBool32 alphaToCoverageEnable) {
     tracker_.CmdSetAlphaToCoverageEnableEXT(commandBuffer, alphaToCoverageEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetAlphaToCoverageEnableEXT(VkCommandBuffer commandBuffer, VkBool32 alphaToCoverageEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetAlphaToOneEnableEXT(VkCommandBuffer commandBuffer, VkBool32 alphaToOneEnable) {
     tracker_.CmdSetAlphaToOneEnableEXT(commandBuffer, alphaToOneEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetAlphaToOneEnableEXT(VkCommandBuffer commandBuffer, VkBool32 alphaToOneEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetLogicOpEnableEXT(VkCommandBuffer commandBuffer, VkBool32 logicOpEnable) {
     tracker_.CmdSetLogicOpEnableEXT(commandBuffer, logicOpEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetLogicOpEnableEXT(VkCommandBuffer commandBuffer, VkBool32 logicOpEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetColorBlendEnableEXT(VkCommandBuffer commandBuffer, uint32_t firstAttachment,
                                                  uint32_t attachmentCount, const VkBool32* pColorBlendEnables) {
     tracker_.CmdSetColorBlendEnableEXT(commandBuffer, firstAttachment, attachmentCount, pColorBlendEnables);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetColorBlendEnableEXT(VkCommandBuffer commandBuffer, uint32_t firstAttachment,
                                                   uint32_t attachmentCount, const VkBool32* pColorBlendEnables) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetColorBlendEquationEXT(VkCommandBuffer commandBuffer, uint32_t firstAttachment,
                                                    uint32_t attachmentCount,
                                                    const VkColorBlendEquationEXT* pColorBlendEquations) {
     tracker_.CmdSetColorBlendEquationEXT(commandBuffer, firstAttachment, attachmentCount, pColorBlendEquations);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetColorBlendEquationEXT(VkCommandBuffer commandBuffer, uint32_t firstAttachment,
                                                     uint32_t attachmentCount,
                                                     const VkColorBlendEquationEXT* pColorBlendEquations) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetColorWriteMaskEXT(VkCommandBuffer commandBuffer, uint32_t firstAttachment,
                                                uint32_t attachmentCount,
                                                const VkColorComponentFlags* pColorWriteMasks) {
     tracker_.CmdSetColorWriteMaskEXT(commandBuffer, firstAttachment, attachmentCount, pColorWriteMasks);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetColorWriteMaskEXT(VkCommandBuffer commandBuffer, uint32_t firstAttachment,
                                                 uint32_t attachmentCount,
                                                 const VkColorComponentFlags* pColorWriteMasks) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetTessellationDomainOriginEXT(VkCommandBuffer commandBuffer,
                                                          VkTessellationDomainOrigin domainOrigin) {
     tracker_.CmdSetTessellationDomainOriginEXT(commandBuffer, domainOrigin);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetTessellationDomainOriginEXT(VkCommandBuffer commandBuffer,
                                                           VkTessellationDomainOrigin domainOrigin) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetRasterizationStreamEXT(VkCommandBuffer commandBuffer, uint32_t rasterizationStream) {
     tracker_.CmdSetRasterizationStreamEXT(commandBuffer, rasterizationStream);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetRasterizationStreamEXT(VkCommandBuffer commandBuffer, uint32_t rasterizationStream) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetConservativeRasterizationModeEXT(
     VkCommandBuffer commandBuffer, VkConservativeRasterizationModeEXT conservativeRasterizationMode) {
     tracker_.CmdSetConservativeRasterizationModeEXT(commandBuffer, conservativeRasterizationMode);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetConservativeRasterizationModeEXT(
     VkCommandBuffer commandBuffer, VkConservativeRasterizationModeEXT conservativeRasterizationMode) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetExtraPrimitiveOverestimationSizeEXT(VkCommandBuffer commandBuffer,
                                                                  float extraPrimitiveOverestimationSize) {
     tracker_.CmdSetExtraPrimitiveOverestimationSizeEXT(commandBuffer, extraPrimitiveOverestimationSize);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetExtraPrimitiveOverestimationSizeEXT(VkCommandBuffer commandBuffer,
                                                                   float extraPrimitiveOverestimationSize) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthClipEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthClipEnable) {
     tracker_.CmdSetDepthClipEnableEXT(commandBuffer, depthClipEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthClipEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthClipEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetSampleLocationsEnableEXT(VkCommandBuffer commandBuffer, VkBool32 sampleLocationsEnable) {
     tracker_.CmdSetSampleLocationsEnableEXT(commandBuffer, sampleLocationsEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetSampleLocationsEnableEXT(VkCommandBuffer commandBuffer, VkBool32 sampleLocationsEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetColorBlendAdvancedEXT(VkCommandBuffer commandBuffer, uint32_t firstAttachment,
                                                    uint32_t attachmentCount,
                                                    const VkColorBlendAdvancedEXT* pColorBlendAdvanced) {
     tracker_.CmdSetColorBlendAdvancedEXT(commandBuffer, firstAttachment, attachmentCount, pColorBlendAdvanced);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetColorBlendAdvancedEXT(VkCommandBuffer commandBuffer, uint32_t firstAttachment,
                                                     uint32_t attachmentCount,
                                                     const VkColorBlendAdvancedEXT* pColorBlendAdvanced) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetProvokingVertexModeEXT(VkCommandBuffer commandBuffer,
                                                     VkProvokingVertexModeEXT provokingVertexMode) {
     tracker_.CmdSetProvokingVertexModeEXT(commandBuffer, provokingVertexMode);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetProvokingVertexModeEXT(VkCommandBuffer commandBuffer,
                                                      VkProvokingVertexModeEXT provokingVertexMode) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetLineRasterizationModeEXT(VkCommandBuffer commandBuffer,
                                                       VkLineRasterizationModeEXT lineRasterizationMode) {
     tracker_.CmdSetLineRasterizationModeEXT(commandBuffer, lineRasterizationMode);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetLineRasterizationModeEXT(VkCommandBuffer commandBuffer,
                                                        VkLineRasterizationModeEXT lineRasterizationMode) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetLineStippleEnableEXT(VkCommandBuffer commandBuffer, VkBool32 stippledLineEnable) {
     tracker_.CmdSetLineStippleEnableEXT(commandBuffer, stippledLineEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetLineStippleEnableEXT(VkCommandBuffer commandBuffer, VkBool32 stippledLineEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthClipNegativeOneToOneEXT(VkCommandBuffer commandBuffer, VkBool32 negativeOneToOne) {
     tracker_.CmdSetDepthClipNegativeOneToOneEXT(commandBuffer, negativeOneToOne);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthClipNegativeOneToOneEXT(VkCommandBuffer commandBuffer, VkBool32 negativeOneToOne) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetViewportWScalingEnableNV(VkCommandBuffer commandBuffer, VkBool32 viewportWScalingEnable) {
     tracker_.CmdSetViewportWScalingEnableNV(commandBuffer, viewportWScalingEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetViewportWScalingEnableNV(VkCommandBuffer commandBuffer, VkBool32 viewportWScalingEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetViewportSwizzleNV(VkCommandBuffer commandBuffer, uint32_t firstViewport,
                                                uint32_t viewportCount, const VkViewportSwizzleNV* pViewportSwizzles) {
     tracker_.CmdSetViewportSwizzleNV(commandBuffer, firstViewport, viewportCount, pViewportSwizzles);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetViewportSwizzleNV(VkCommandBuffer commandBuffer, uint32_t firstViewport,
                                                 uint32_t viewportCount, const VkViewportSwizzleNV* pViewportSwizzles) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetCoverageToColorEnableNV(VkCommandBuffer commandBuffer, VkBool32 coverageToColorEnable) {
     tracker_.CmdSetCoverageToColorEnableNV(commandBuffer, coverageToColorEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetCoverageToColorEnableNV(VkCommandBuffer commandBuffer, VkBool32 coverageToColorEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetCoverageToColorLocationNV(VkCommandBuffer commandBuffer,
                                                        uint32_t coverageToColorLocation) {
     tracker_.CmdSetCoverageToColorLocationNV(commandBuffer, coverageToColorLocation);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetCoverageToColorLocationNV(VkCommandBuffer commandBuffer,
                                                         uint32_t coverageToColorLocation) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetCoverageModulationModeNV(VkCommandBuffer commandBuffer,
                                                       VkCoverageModulationModeNV coverageModulationMode) {
     tracker_.CmdSetCoverageModulationModeNV(commandBuffer, coverageModulationMode);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetCoverageModulationModeNV(VkCommandBuffer commandBuffer,
                                                        VkCoverageModulationModeNV coverageModulationMode) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetCoverageModulationTableEnableNV(VkCommandBuffer commandBuffer,
                                                              VkBool32 coverageModulationTableEnable) {
     tracker_.CmdSetCoverageModulationTableEnableNV(commandBuffer, coverageModulationTableEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetCoverageModulationTableEnableNV(VkCommandBuffer commandBuffer,
                                                               VkBool32 coverageModulationTableEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetCoverageModulationTableNV(VkCommandBuffer commandBuffer,
                                                        uint32_t coverageModulationTableCount,
                                                        const float* pCoverageModulationTable) {
     tracker_.CmdSetCoverageModulationTableNV(commandBuffer, coverageModulationTableCount, pCoverageModulationTable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetCoverageModulationTableNV(VkCommandBuffer commandBuffer,
                                                         uint32_t coverageModulationTableCount,
                                                         const float* pCoverageModulationTable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetShadingRateImageEnableNV(VkCommandBuffer commandBuffer, VkBool32 shadingRateImageEnable) {
     tracker_.CmdSetShadingRateImageEnableNV(commandBuffer, shadingRateImageEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetShadingRateImageEnableNV(VkCommandBuffer commandBuffer, VkBool32 shadingRateImageEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetRepresentativeFragmentTestEnableNV(VkCommandBuffer commandBuffer,
                                                                 VkBool32 representativeFragmentTestEnable) {
     tracker_.CmdSetRepresentativeFragmentTestEnableNV(commandBuffer, representativeFragmentTestEnable);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetRepresentativeFragmentTestEnableNV(VkCommandBuffer commandBuffer,
                                                                  VkBool32 representativeFragmentTestEnable) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetCoverageReductionModeNV(VkCommandBuffer commandBuffer,
                                                      VkCoverageReductionModeNV coverageReductionMode) {
     tracker_.CmdSetCoverageReductionModeNV(commandBuffer, coverageReductionMode);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetCoverageReductionModeNV(VkCommandBuffer commandBuffer,
                                                       VkCoverageReductionModeNV coverageReductionMode) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdCopyTensorARM(VkCommandBuffer commandBuffer, const VkCopyTensorInfoARM* pCopyTensorInfo) {
@@ -2655,21 +2958,25 @@ void CommandBuffer::PostCmdOpticalFlowExecuteNV(VkCommandBuffer commandBuffer, V
 void CommandBuffer::PreCmdBindShadersEXT(VkCommandBuffer commandBuffer, uint32_t stageCount,
                                          const VkShaderStageFlagBits* pStages, const VkShaderEXT* pShaders) {
     tracker_.CmdBindShadersEXT(commandBuffer, stageCount, pStages, pShaders);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindShadersEXT(VkCommandBuffer commandBuffer, uint32_t stageCount,
                                           const VkShaderStageFlagBits* pStages, const VkShaderEXT* pShaders) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdSetDepthClampRangeEXT(VkCommandBuffer commandBuffer, VkDepthClampModeEXT depthClampMode,
                                                 const VkDepthClampRangeEXT* pDepthClampRange) {
     tracker_.CmdSetDepthClampRangeEXT(commandBuffer, depthClampMode, pDepthClampRange);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetDepthClampRangeEXT(VkCommandBuffer commandBuffer, VkDepthClampModeEXT depthClampMode,
                                                  const VkDepthClampRangeEXT* pDepthClampRange) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdConvertCooperativeVectorMatrixNV(VkCommandBuffer commandBuffer, uint32_t infoCount,
@@ -2695,21 +3002,25 @@ void CommandBuffer::PostCmdDispatchDataGraphARM(VkCommandBuffer commandBuffer, V
 void CommandBuffer::PreCmdSetAttachmentFeedbackLoopEnableEXT(VkCommandBuffer commandBuffer,
                                                              VkImageAspectFlags aspectMask) {
     tracker_.CmdSetAttachmentFeedbackLoopEnableEXT(commandBuffer, aspectMask);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetAttachmentFeedbackLoopEnableEXT(VkCommandBuffer commandBuffer,
                                                               VkImageAspectFlags aspectMask) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBindTileMemoryQCOM(VkCommandBuffer commandBuffer,
                                              const VkTileMemoryBindInfoQCOM* pTileMemoryBindInfo) {
     tracker_.CmdBindTileMemoryQCOM(commandBuffer, pTileMemoryBindInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdBindTileMemoryQCOM(VkCommandBuffer commandBuffer,
                                               const VkTileMemoryBindInfoQCOM* pTileMemoryBindInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdDecompressMemoryEXT(VkCommandBuffer commandBuffer,
@@ -2784,11 +3095,14 @@ void CommandBuffer::PostCmdExecuteGeneratedCommandsEXT(VkCommandBuffer commandBu
 void CommandBuffer::PreCmdEndRendering2EXT(VkCommandBuffer commandBuffer,
                                            const VkRenderingEndInfoKHR* pRenderingEndInfo) {
     tracker_.CmdEndRendering2EXT(commandBuffer, pRenderingEndInfo);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdEndRendering2EXT(VkCommandBuffer commandBuffer,
                                             const VkRenderingEndInfoKHR* pRenderingEndInfo) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    EndCoreMarkerScope();
+    if ((instrument_all_commands_ || device_.UsesCoreCheckpoints()))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBeginCustomResolveEXT(VkCommandBuffer commandBuffer,
@@ -2804,11 +3118,13 @@ void CommandBuffer::PostCmdBeginCustomResolveEXT(VkCommandBuffer commandBuffer,
 void CommandBuffer::PreCmdSetComputeOccupancyPriorityNV(VkCommandBuffer commandBuffer,
                                                         const VkComputeOccupancyPriorityParametersNV* pParameters) {
     tracker_.CmdSetComputeOccupancyPriorityNV(commandBuffer, pParameters);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetComputeOccupancyPriorityNV(VkCommandBuffer commandBuffer,
                                                          const VkComputeOccupancyPriorityParametersNV* pParameters) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdBuildAccelerationStructuresKHR(
@@ -2923,11 +3239,13 @@ void CommandBuffer::PostCmdTraceRaysIndirectKHR(VkCommandBuffer commandBuffer,
 
 void CommandBuffer::PreCmdSetRayTracingPipelineStackSizeKHR(VkCommandBuffer commandBuffer, uint32_t pipelineStackSize) {
     tracker_.CmdSetRayTracingPipelineStackSizeKHR(commandBuffer, pipelineStackSize);
-    if (instrument_all_commands_) WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdSetRayTracingPipelineStackSizeKHR(VkCommandBuffer commandBuffer,
                                                              uint32_t pipelineStackSize) {
-    if (instrument_all_commands_) WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
+    if ((instrument_all_commands_) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
+        WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }
 
 void CommandBuffer::PreCmdDrawMeshTasksEXT(VkCommandBuffer commandBuffer, uint32_t groupCountX, uint32_t groupCountY,

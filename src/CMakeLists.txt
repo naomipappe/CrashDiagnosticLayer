@@ -63,6 +63,7 @@ target_sources(crash_diagnostic PRIVATE
     logger.h
     logger.cpp
     marker.h
+    marker_scope.h
     marker.cpp
     object_name_db.h
     object_name_db.cpp
