@@ -45,6 +45,7 @@ class CommandTrackerGenerator(CdlBaseOutputGenerator):
 #include <iostream>
 #include <vulkan/vulkan.h>
 
+#include "gfxr_block_label.h"
 #include "command_common.h"
 #include "command_recorder.h"
 
@@ -52,6 +53,7 @@ class CommandTracker
 {
  public:
   void Reset();
+  void SetGfxrBlockIndex(uint64_t index) { pending_gfxr_block_index_ = index; }
 
   const std::vector<Command> &GetCommands() const { return commands_; }
   std::vector<Command> &GetCommands() { return commands_; }
@@ -64,6 +66,7 @@ class CommandTracker
             out.extend([f'#endif //{vkcommand.protect}\n'] if vkcommand.protect else [])
             out.append('\n')
         out.append(''' private:
+  std::optional<uint64_t> pending_gfxr_block_index_;
   std::vector<Command> commands_;
   CommandRecorder recorder_;
   std::vector<std::string> labels_;
@@ -77,11 +80,14 @@ class CommandTracker
 #include <vulkan/vulkan.h>
 #include <cassert>
 
+#include "gfxr_block_label.h"
 #include "command_common.h"
 #include "command_tracker.h"
 
 void CommandTracker::Reset()
 {
+  pending_gfxr_block_index_.reset();
+  labels_.clear();
   commands_.clear();
   recorder_.Reset();
 }
@@ -93,6 +99,8 @@ void CommandTracker::Reset()
             func_decl = vkcommand.cPrototype.replace('VKAPI_ATTR ', '').replace('VKAPI_CALL ', '').replace(';', ' {').replace(f'{vkcommand.returnType} ', 'void ', 1).replace('vk', 'CommandTracker::', 1)
             out.append(f'{func_decl}\n')
             out.append('  Command cmd {};\n')
+            if vkcommand.name.startswith('vkCmd'):
+                out.append('  cmd.gfxr_block_index = pending_gfxr_block_index_;\n  pending_gfxr_block_index_.reset();\n')
             out.append(f'  cmd.type = Command::Type::k{vkcommand.name[2:]};\n')
             out.append('  cmd.id = static_cast<uint32_t>(commands_.size()) + 1;\n')
             func_call = f'cmd.parameters = recorder_.Record{vkcommand.name[2:]}('

@@ -83,7 +83,7 @@ Device::Device(Context& context, VkPhysicalDevice vk_gpu, VkDevice device, Devic
     } else if (extensions_present_.amd_buffer_marker) {
         checkpoints_ = std::make_unique<BufferMarkerCheckpointMgr>(std::make_unique<BufferMarkerAMDMgr>(*this));
     } else {
-        Log().Warning("Using core Vulkan for progress markers, experimental");
+        Log().Warning("No vendor extension for checkpoints; using core Vulkan, results may be inaccurate.");
         checkpoints_ = std::make_unique<BufferMarkerCheckpointMgr>(std::make_unique<BufferMarkerCoreMgr>(*this));
     }
     // Create a semaphore tracker
@@ -137,12 +137,8 @@ VkDevice Device::GetVkDevice() const { return vk_device_; }
 const Logger& Device::Log() const { return context_.Log(); }
 
 bool Device::HasCheckpoints() const {
-    if (extensions_present_.nv_device_diagnostic_checkpoints || extensions_present_.amd_buffer_marker) {
-        return true;
-    } else {
-        Log().Warning("No Vendor Extension for checkpoints, using core, results may be innacurate");
-        return true;
-    }
+    // Device initialization selects a vendor checkpoint manager or the core fallback.
+    return true;
 }
 
 void Device::FreeCommandBuffers(VkCommandPool command_pool, uint32_t command_buffer_count,

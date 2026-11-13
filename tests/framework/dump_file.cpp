@@ -143,6 +143,7 @@ static void ParseSubmitInfo(SubmitInfo& info, const YAML::Node& in_node) {
 }
 
 static void ParseSubmit(Submit& submit, const YAML::Node& in_node) {
+    if (in_node["gfxrBlockIndex"]) submit.gfxrBlockIndex = in_node["gfxrBlockIndex"].as<uint64_t>();
     ASSERT_TRUE(in_node);
     ASSERT_TRUE(in_node.IsMap());
     for (const auto& node : in_node) {
@@ -163,7 +164,7 @@ static void ParseSubmit(Submit& submit, const YAML::Node& in_node) {
                 submit.SubmitInfos.emplace_back(std::move(submit_info));
             }
         } else {
-            FAIL() << "Unkown Submit key: " << key;
+            if (key != "gfxrBlockIndex") FAIL() << "Unkown Submit key: " << key;
         }
     }
 }
@@ -200,6 +201,7 @@ static void ParseQueue(Queue& queue, const YAML::Node& in_node) {
 }
 
 static void ParseCommand(Command& cmd, const YAML::Node& in_node) {
+    if (in_node["gfxrBlockIndex"]) cmd.gfxrBlockIndex = in_node["gfxrBlockIndex"].as<uint64_t>();
     ASSERT_TRUE(in_node);
     ASSERT_TRUE(in_node.IsMap());
     for (const auto& node : in_node) {
@@ -224,7 +226,7 @@ static void ParseCommand(Command& cmd, const YAML::Node& in_node) {
                 cmd.labels.push_back(elem.as<std::string>());
             }
         } else {
-            FAIL() << "Unkown Command key: " << key;
+            if (key != "gfxrBlockIndex") FAIL() << "Unkown Command key: " << key;
         }
     }
 }
@@ -334,7 +336,7 @@ static void ParseFaultAddressRange(FaultAddressRange& range, const YAML::Node& i
         } else if (key == "matchingAddressRecords") {
             ASSERT_TRUE(range.matches.empty());
             ASSERT_TRUE(node.second.IsSequence());
-            for (const auto& addr_node: node.second) {
+            for (const auto& addr_node : node.second) {
                 AddressRecord rec;
                 ParseAddressRecord(rec, addr_node);
                 range.matches.push_back(rec);

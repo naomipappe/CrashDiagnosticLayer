@@ -59,6 +59,7 @@ struct SubmitInfo {
 };
 
 struct Submit {
+    std::optional<uint64_t> gfxrBlockIndex;
     uint32_t id{0};
     std::string type;
     std::string fence;
@@ -79,6 +80,7 @@ struct Queue {
 };
 
 struct Command {
+    std::optional<uint64_t> gfxrBlockIndex;
     uint32_t id{0};
     uint32_t checkpointValue{0};
     std::string name;

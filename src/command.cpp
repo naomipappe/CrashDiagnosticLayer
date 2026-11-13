@@ -620,6 +620,7 @@ void CommandBuffer::DumpContents(YAML::Emitter& os, const Settings& settings, ui
         os << YAML::BeginMap << YAML::Comment("Command:");
         // os << YAML::Key << "id" << YAML::Value << command.id << "/" << num_commands;
         os << YAML::Key << "id" << YAML::Value << command.id;
+        if (command.gfxr_block_index) os << YAML::Key << "gfxrBlockIndex" << YAML::Value << *command.gfxr_block_index;
         os << YAML::Key << "checkpointValue" << YAML::Value
            << crash_diagnostic_layer::Uint32ToStr(begin_value_ + command.id);
         os << YAML::Key << "name" << YAML::Value << command_name;

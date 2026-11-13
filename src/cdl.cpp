@@ -1376,6 +1376,16 @@ VkResult Context::PreResetCommandBuffer(VkCommandBuffer commandBuffer, VkCommand
     return p_cmd->PreResetCommandBuffer(commandBuffer, flags);
 }
 
+void Context::QueueInsertDebugUtilsLabelEXT(VkQueue queue, const VkDebugUtilsLabelEXT* pLabelInfo) {
+    auto device = GetQueueDevice(queue);
+    if (auto index = ParseGfxrBlockLabel(pLabelInfo->pLabelName)) {
+        device->GetQueue(queue)->SetGfxrBlockIndex(*index);
+        return;
+    }
+    if (device->Dispatch().QueueInsertDebugUtilsLabelEXT)
+        device->Dispatch().QueueInsertDebugUtilsLabelEXT(queue, pLabelInfo);
+}
+
 VkResult Context::QueueSubmit(VkQueue queue, uint32_t submitCount, const VkSubmitInfo* pSubmits, VkFence fence) {
     PreApiFunction("vkQueueSubmit");
     auto device_state = GetQueueDevice(queue);

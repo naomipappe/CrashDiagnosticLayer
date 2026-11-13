@@ -66,6 +66,7 @@ intercept_functions = {
         'vkGetQueryPoolResults': InterceptFlag.NORMAL,
         'vkGetSemaphoreCounterValue': InterceptFlag.NORMAL,
         'vkGetSemaphoreCounterValueKHR': InterceptFlag.NORMAL,
+        'vkQueueInsertDebugUtilsLabelEXT': InterceptFlag.OVERRIDE,
         'vkQueueBindSparse': InterceptFlag.OVERRIDE,
         'vkQueuePresentKHR': InterceptFlag.NORMAL,
         'vkQueueSubmit': InterceptFlag.OVERRIDE,

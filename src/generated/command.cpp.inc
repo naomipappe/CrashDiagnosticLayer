@@ -1688,12 +1688,17 @@ void CommandBuffer::PostCmdEndDebugUtilsLabelEXT(VkCommandBuffer commandBuffer) 
 
 void CommandBuffer::PreCmdInsertDebugUtilsLabelEXT(VkCommandBuffer commandBuffer,
                                                    const VkDebugUtilsLabelEXT* pLabelInfo) {
+    if (auto index = ParseGfxrBlockLabel(pLabelInfo->pLabelName)) {
+        tracker_.SetGfxrBlockIndex(*index);
+        return;
+    }
     tracker_.CmdInsertDebugUtilsLabelEXT(commandBuffer, pLabelInfo);
     if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
         WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);
 }
 void CommandBuffer::PostCmdInsertDebugUtilsLabelEXT(VkCommandBuffer commandBuffer,
                                                     const VkDebugUtilsLabelEXT* pLabelInfo) {
+    if (ParseGfxrBlockLabel(pLabelInfo->pLabelName)) return;
     if ((true) && (!device_.UsesCoreCheckpoints() || core_marker_recorded_))
         WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);
 }

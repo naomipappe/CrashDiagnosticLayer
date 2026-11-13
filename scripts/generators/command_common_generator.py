@@ -40,6 +40,7 @@ class CommandCommonOutputGenerator(CdlBaseOutputGenerator):
     def generateHeader(self):
         self.write('\n#pragma once\n')
         self.write('#include <cstring>')
+        self.write('#include <optional>')
         self.write('#include <iostream>')
         self.write('#include <string>')
         self.write('#include <vector>')
@@ -65,6 +66,7 @@ struct Command
 
   Type type;
   uint32_t id;
+  std::optional<uint64_t> gfxr_block_index;
   void *parameters;
   std::vector<std::string> labels;
 }; // struct Command

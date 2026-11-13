@@ -80,3 +80,62 @@ This layer implements the `VK_EXT_layer_settings` extension, so it can be config
   - `sync_after_commands` adds a pipeline barrier after every instrumented vulkan command. This will reduce performance and may cause some hangs to go away. This option currently only works when using `VK_KHR_dynamic_rendering`
   - `instrument_all_commands` can be enabled to include completion markers around every vulkan command. This may allow more accuratute fault locations at the expense of larger command buffers and reduced performance. 
   - `track_semaphores` enables detailed semaphore state reporting in runtime logging and dump files. `VK_AMD_buffer_marker` is required for this feature.
+
+## GFXReconstruct source block correlation
+
+Pass `--crash-diagnostic` to `gfxrecon-replay` to request CDL and enable source
+block correlation. The option uses the same Vulkan loader discovery mechanism as
+`--validate`. CDL is installed separately and must be discoverable by the Vulkan
+loader. For a Linux CDL build, for example:
+
+```sh
+export VK_LAYER_PATH=/path/to/CDL/build/src
+gfxrecon-replay --crash-diagnostic capture.gfxr
+```
+
+On Windows, set `VK_LAYER_PATH` to the CDL manifest directory and run
+`gfxrecon-replay.exe --crash-diagnostic capture.gfxr`. The manifest and library must
+match the replay executable's architecture. `VK_INSTANCE_LAYERS` is unnecessary:
+the option requests the layer automatically. If CDL is unavailable, replay warns
+and continues.
+
+On Android, install CDL separately for the replay APK's ABI and expose it through
+the platform's GPU debug layer setup. GFXReconstruct does not bundle CDL. Pass
+`--crash-diagnostic /sdcard/capture.gfxr` in the replay activity's `args` string extra. See GFXReconstruct's `USAGE_android.md` for APK
+installation, layer discovery, and activity launch details. Configure CDL's output
+path to a directory writable by the replay app.
+
+GFXR enables `VK_EXT_debug_utils` when supported. If unavailable, replay warns and
+continues without block correlation. The option defaults to off. No C interface
+or additional bridge library is required.
+
+The inserted labels have the reserved form `GFXR:block_index=<decimal uint64>`.
+CDL consumes each valid label as metadata for the next command or submission on
+that object; these labels add no CDL command IDs or checkpoints. Ordinary
+application labels and malformed reserved labels retain their existing behavior.
+Resetting or beginning a new command-buffer recording clears pending metadata.
+
+Command and submission records can contain an optional `gfxrBlockIndex`:
+
+```yaml
+IncompleteSubmits:
+  - type: vkQueueSubmit2
+    gfxrBlockIndex: 12045
+    startSeq: 7
+    endSeq: 10
+Commands:
+  - id: 23
+    gfxrBlockIndex: 12001
+    name: vkCmdDraw
+    state: Incomplete
+```
+
+Indices belong to the source blocks that produced the calls, including commands
+expanded from a meta-call. Synchronous and asynchronous replay use the executing
+block's index. Secondary buffers retain their own command indices; each repeated
+submission gets its own submission index. Indices remain attached when failure is
+detected later and when report filters retain only incomplete commands. Completed
+submission records may already have been retired by CDL. Use CDL's command state
+and checkpoint information to determine execution progress; the index alone does
+not identify the cause of a fault. CPU-side failure detection blocks are outside
+this correlation mechanism.

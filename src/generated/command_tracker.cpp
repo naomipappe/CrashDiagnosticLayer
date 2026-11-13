@@ -28,10 +28,13 @@
 #include <vulkan/vulkan.h>
 #include <cassert>
 
+#include "gfxr_block_label.h"
 #include "command_common.h"
 #include "command_tracker.h"
 
 void CommandTracker::Reset() {
+    pending_gfxr_block_index_.reset();
+    labels_.clear();
     commands_.clear();
     recorder_.Reset();
 }
@@ -65,6 +68,8 @@ void CommandTracker::ResetCommandBuffer(VkCommandBuffer commandBuffer, VkCommand
 void CommandTracker::CmdCopyBuffer(VkCommandBuffer commandBuffer, VkBuffer srcBuffer, VkBuffer dstBuffer,
                                    uint32_t regionCount, const VkBufferCopy* pRegions) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyBuffer;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -76,6 +81,8 @@ void CommandTracker::CmdCopyImage(VkCommandBuffer commandBuffer, VkImage srcImag
                                   VkImage dstImage, VkImageLayout dstImageLayout, uint32_t regionCount,
                                   const VkImageCopy* pRegions) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyImage;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -88,6 +95,8 @@ void CommandTracker::CmdCopyBufferToImage(VkCommandBuffer commandBuffer, VkBuffe
                                           VkImageLayout dstImageLayout, uint32_t regionCount,
                                           const VkBufferImageCopy* pRegions) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyBufferToImage;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -99,6 +108,8 @@ void CommandTracker::CmdCopyBufferToImage(VkCommandBuffer commandBuffer, VkBuffe
 void CommandTracker::CmdCopyImageToBuffer(VkCommandBuffer commandBuffer, VkImage srcImage, VkImageLayout srcImageLayout,
                                           VkBuffer dstBuffer, uint32_t regionCount, const VkBufferImageCopy* pRegions) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyImageToBuffer;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -110,6 +121,8 @@ void CommandTracker::CmdCopyImageToBuffer(VkCommandBuffer commandBuffer, VkImage
 void CommandTracker::CmdUpdateBuffer(VkCommandBuffer commandBuffer, VkBuffer dstBuffer, VkDeviceSize dstOffset,
                                      VkDeviceSize dataSize, const void* pData) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdUpdateBuffer;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -120,6 +133,8 @@ void CommandTracker::CmdUpdateBuffer(VkCommandBuffer commandBuffer, VkBuffer dst
 void CommandTracker::CmdFillBuffer(VkCommandBuffer commandBuffer, VkBuffer dstBuffer, VkDeviceSize dstOffset,
                                    VkDeviceSize size, uint32_t data) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdFillBuffer;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -135,6 +150,8 @@ void CommandTracker::CmdPipelineBarrier(VkCommandBuffer commandBuffer, VkPipelin
                                         uint32_t imageMemoryBarrierCount,
                                         const VkImageMemoryBarrier* pImageMemoryBarriers) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPipelineBarrier;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -147,6 +164,8 @@ void CommandTracker::CmdPipelineBarrier(VkCommandBuffer commandBuffer, VkPipelin
 void CommandTracker::CmdBeginQuery(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint32_t query,
                                    VkQueryControlFlags flags) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBeginQuery;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -156,6 +175,8 @@ void CommandTracker::CmdBeginQuery(VkCommandBuffer commandBuffer, VkQueryPool qu
 
 void CommandTracker::CmdEndQuery(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint32_t query) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEndQuery;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -166,6 +187,8 @@ void CommandTracker::CmdEndQuery(VkCommandBuffer commandBuffer, VkQueryPool quer
 void CommandTracker::CmdResetQueryPool(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint32_t firstQuery,
                                        uint32_t queryCount) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdResetQueryPool;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -176,6 +199,8 @@ void CommandTracker::CmdResetQueryPool(VkCommandBuffer commandBuffer, VkQueryPoo
 void CommandTracker::CmdWriteTimestamp(VkCommandBuffer commandBuffer, VkPipelineStageFlagBits pipelineStage,
                                        VkQueryPool queryPool, uint32_t query) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdWriteTimestamp;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -187,6 +212,8 @@ void CommandTracker::CmdCopyQueryPoolResults(VkCommandBuffer commandBuffer, VkQu
                                              uint32_t queryCount, VkBuffer dstBuffer, VkDeviceSize dstOffset,
                                              VkDeviceSize stride, VkQueryResultFlags flags) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyQueryPoolResults;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -198,6 +225,8 @@ void CommandTracker::CmdCopyQueryPoolResults(VkCommandBuffer commandBuffer, VkQu
 void CommandTracker::CmdExecuteCommands(VkCommandBuffer commandBuffer, uint32_t commandBufferCount,
                                         const VkCommandBuffer* pCommandBuffers) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdExecuteCommands;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -208,6 +237,8 @@ void CommandTracker::CmdExecuteCommands(VkCommandBuffer commandBuffer, uint32_t 
 void CommandTracker::CmdBindPipeline(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint,
                                      VkPipeline pipeline) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindPipeline;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -220,6 +251,8 @@ void CommandTracker::CmdBindDescriptorSets(VkCommandBuffer commandBuffer, VkPipe
                                            const VkDescriptorSet* pDescriptorSets, uint32_t dynamicOffsetCount,
                                            const uint32_t* pDynamicOffsets) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindDescriptorSets;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -233,6 +266,8 @@ void CommandTracker::CmdClearColorImage(VkCommandBuffer commandBuffer, VkImage i
                                         const VkClearColorValue* pColor, uint32_t rangeCount,
                                         const VkImageSubresourceRange* pRanges) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdClearColorImage;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -243,6 +278,8 @@ void CommandTracker::CmdClearColorImage(VkCommandBuffer commandBuffer, VkImage i
 void CommandTracker::CmdDispatch(VkCommandBuffer commandBuffer, uint32_t groupCountX, uint32_t groupCountY,
                                  uint32_t groupCountZ) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDispatch;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -252,6 +289,8 @@ void CommandTracker::CmdDispatch(VkCommandBuffer commandBuffer, uint32_t groupCo
 
 void CommandTracker::CmdDispatchIndirect(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDispatchIndirect;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -261,6 +300,8 @@ void CommandTracker::CmdDispatchIndirect(VkCommandBuffer commandBuffer, VkBuffer
 
 void CommandTracker::CmdSetEvent(VkCommandBuffer commandBuffer, VkEvent event, VkPipelineStageFlags stageMask) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetEvent;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -270,6 +311,8 @@ void CommandTracker::CmdSetEvent(VkCommandBuffer commandBuffer, VkEvent event, V
 
 void CommandTracker::CmdResetEvent(VkCommandBuffer commandBuffer, VkEvent event, VkPipelineStageFlags stageMask) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdResetEvent;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -284,6 +327,8 @@ void CommandTracker::CmdWaitEvents(VkCommandBuffer commandBuffer, uint32_t event
                                    const VkBufferMemoryBarrier* pBufferMemoryBarriers, uint32_t imageMemoryBarrierCount,
                                    const VkImageMemoryBarrier* pImageMemoryBarriers) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdWaitEvents;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -297,6 +342,8 @@ void CommandTracker::CmdPushConstants(VkCommandBuffer commandBuffer, VkPipelineL
                                       VkShaderStageFlags stageFlags, uint32_t offset, uint32_t size,
                                       const void* pValues) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPushConstants;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -307,6 +354,8 @@ void CommandTracker::CmdPushConstants(VkCommandBuffer commandBuffer, VkPipelineL
 void CommandTracker::CmdSetViewport(VkCommandBuffer commandBuffer, uint32_t firstViewport, uint32_t viewportCount,
                                     const VkViewport* pViewports) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetViewport;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -317,6 +366,8 @@ void CommandTracker::CmdSetViewport(VkCommandBuffer commandBuffer, uint32_t firs
 void CommandTracker::CmdSetScissor(VkCommandBuffer commandBuffer, uint32_t firstScissor, uint32_t scissorCount,
                                    const VkRect2D* pScissors) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetScissor;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -326,6 +377,8 @@ void CommandTracker::CmdSetScissor(VkCommandBuffer commandBuffer, uint32_t first
 
 void CommandTracker::CmdSetLineWidth(VkCommandBuffer commandBuffer, float lineWidth) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetLineWidth;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -336,6 +389,8 @@ void CommandTracker::CmdSetLineWidth(VkCommandBuffer commandBuffer, float lineWi
 void CommandTracker::CmdSetDepthBias(VkCommandBuffer commandBuffer, float depthBiasConstantFactor, float depthBiasClamp,
                                      float depthBiasSlopeFactor) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthBias;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -346,6 +401,8 @@ void CommandTracker::CmdSetDepthBias(VkCommandBuffer commandBuffer, float depthB
 
 void CommandTracker::CmdSetBlendConstants(VkCommandBuffer commandBuffer, const float blendConstants[4]) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetBlendConstants;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -355,6 +412,8 @@ void CommandTracker::CmdSetBlendConstants(VkCommandBuffer commandBuffer, const f
 
 void CommandTracker::CmdSetDepthBounds(VkCommandBuffer commandBuffer, float minDepthBounds, float maxDepthBounds) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthBounds;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -365,6 +424,8 @@ void CommandTracker::CmdSetDepthBounds(VkCommandBuffer commandBuffer, float minD
 void CommandTracker::CmdSetStencilCompareMask(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask,
                                               uint32_t compareMask) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetStencilCompareMask;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -375,6 +436,8 @@ void CommandTracker::CmdSetStencilCompareMask(VkCommandBuffer commandBuffer, VkS
 void CommandTracker::CmdSetStencilWriteMask(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask,
                                             uint32_t writeMask) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetStencilWriteMask;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -385,6 +448,8 @@ void CommandTracker::CmdSetStencilWriteMask(VkCommandBuffer commandBuffer, VkSte
 void CommandTracker::CmdSetStencilReference(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask,
                                             uint32_t reference) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetStencilReference;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -395,6 +460,8 @@ void CommandTracker::CmdSetStencilReference(VkCommandBuffer commandBuffer, VkSte
 void CommandTracker::CmdBindIndexBuffer(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset,
                                         VkIndexType indexType) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindIndexBuffer;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -405,6 +472,8 @@ void CommandTracker::CmdBindIndexBuffer(VkCommandBuffer commandBuffer, VkBuffer 
 void CommandTracker::CmdBindVertexBuffers(VkCommandBuffer commandBuffer, uint32_t firstBinding, uint32_t bindingCount,
                                           const VkBuffer* pBuffers, const VkDeviceSize* pOffsets) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindVertexBuffers;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -416,6 +485,8 @@ void CommandTracker::CmdBindVertexBuffers(VkCommandBuffer commandBuffer, uint32_
 void CommandTracker::CmdDraw(VkCommandBuffer commandBuffer, uint32_t vertexCount, uint32_t instanceCount,
                              uint32_t firstVertex, uint32_t firstInstance) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDraw;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -426,6 +497,8 @@ void CommandTracker::CmdDraw(VkCommandBuffer commandBuffer, uint32_t vertexCount
 void CommandTracker::CmdDrawIndexed(VkCommandBuffer commandBuffer, uint32_t indexCount, uint32_t instanceCount,
                                     uint32_t firstIndex, int32_t vertexOffset, uint32_t firstInstance) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawIndexed;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -437,6 +510,8 @@ void CommandTracker::CmdDrawIndexed(VkCommandBuffer commandBuffer, uint32_t inde
 void CommandTracker::CmdDrawIndirect(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset,
                                      uint32_t drawCount, uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawIndirect;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -447,6 +522,8 @@ void CommandTracker::CmdDrawIndirect(VkCommandBuffer commandBuffer, VkBuffer buf
 void CommandTracker::CmdDrawIndexedIndirect(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset,
                                             uint32_t drawCount, uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawIndexedIndirect;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -458,6 +535,8 @@ void CommandTracker::CmdBlitImage(VkCommandBuffer commandBuffer, VkImage srcImag
                                   VkImage dstImage, VkImageLayout dstImageLayout, uint32_t regionCount,
                                   const VkImageBlit* pRegions, VkFilter filter) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBlitImage;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -470,6 +549,8 @@ void CommandTracker::CmdClearDepthStencilImage(VkCommandBuffer commandBuffer, Vk
                                                const VkClearDepthStencilValue* pDepthStencil, uint32_t rangeCount,
                                                const VkImageSubresourceRange* pRanges) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdClearDepthStencilImage;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -482,6 +563,8 @@ void CommandTracker::CmdClearAttachments(VkCommandBuffer commandBuffer, uint32_t
                                          const VkClearAttachment* pAttachments, uint32_t rectCount,
                                          const VkClearRect* pRects) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdClearAttachments;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -494,6 +577,8 @@ void CommandTracker::CmdResolveImage(VkCommandBuffer commandBuffer, VkImage srcI
                                      VkImage dstImage, VkImageLayout dstImageLayout, uint32_t regionCount,
                                      const VkImageResolve* pRegions) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdResolveImage;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -505,6 +590,8 @@ void CommandTracker::CmdResolveImage(VkCommandBuffer commandBuffer, VkImage srcI
 void CommandTracker::CmdBeginRenderPass(VkCommandBuffer commandBuffer, const VkRenderPassBeginInfo* pRenderPassBegin,
                                         VkSubpassContents contents) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBeginRenderPass;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -514,6 +601,8 @@ void CommandTracker::CmdBeginRenderPass(VkCommandBuffer commandBuffer, const VkR
 
 void CommandTracker::CmdNextSubpass(VkCommandBuffer commandBuffer, VkSubpassContents contents) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdNextSubpass;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -523,6 +612,8 @@ void CommandTracker::CmdNextSubpass(VkCommandBuffer commandBuffer, VkSubpassCont
 
 void CommandTracker::CmdEndRenderPass(VkCommandBuffer commandBuffer) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEndRenderPass;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -532,6 +623,8 @@ void CommandTracker::CmdEndRenderPass(VkCommandBuffer commandBuffer) {
 
 void CommandTracker::CmdSetDeviceMask(VkCommandBuffer commandBuffer, uint32_t deviceMask) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDeviceMask;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -543,6 +636,8 @@ void CommandTracker::CmdDispatchBase(VkCommandBuffer commandBuffer, uint32_t bas
                                      uint32_t baseGroupZ, uint32_t groupCountX, uint32_t groupCountY,
                                      uint32_t groupCountZ) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDispatchBase;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -555,6 +650,8 @@ void CommandTracker::CmdDrawIndirectCount(VkCommandBuffer commandBuffer, VkBuffe
                                           VkBuffer countBuffer, VkDeviceSize countBufferOffset, uint32_t maxDrawCount,
                                           uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawIndirectCount;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -567,6 +664,8 @@ void CommandTracker::CmdDrawIndexedIndirectCount(VkCommandBuffer commandBuffer, 
                                                  VkBuffer countBuffer, VkDeviceSize countBufferOffset,
                                                  uint32_t maxDrawCount, uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawIndexedIndirectCount;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -578,6 +677,8 @@ void CommandTracker::CmdDrawIndexedIndirectCount(VkCommandBuffer commandBuffer, 
 void CommandTracker::CmdBeginRenderPass2(VkCommandBuffer commandBuffer, const VkRenderPassBeginInfo* pRenderPassBegin,
                                          const VkSubpassBeginInfo* pSubpassBeginInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBeginRenderPass2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -588,6 +689,8 @@ void CommandTracker::CmdBeginRenderPass2(VkCommandBuffer commandBuffer, const Vk
 void CommandTracker::CmdNextSubpass2(VkCommandBuffer commandBuffer, const VkSubpassBeginInfo* pSubpassBeginInfo,
                                      const VkSubpassEndInfo* pSubpassEndInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdNextSubpass2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -597,6 +700,8 @@ void CommandTracker::CmdNextSubpass2(VkCommandBuffer commandBuffer, const VkSubp
 
 void CommandTracker::CmdEndRenderPass2(VkCommandBuffer commandBuffer, const VkSubpassEndInfo* pSubpassEndInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEndRenderPass2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -606,6 +711,8 @@ void CommandTracker::CmdEndRenderPass2(VkCommandBuffer commandBuffer, const VkSu
 
 void CommandTracker::CmdPipelineBarrier2(VkCommandBuffer commandBuffer, const VkDependencyInfo* pDependencyInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPipelineBarrier2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -616,6 +723,8 @@ void CommandTracker::CmdPipelineBarrier2(VkCommandBuffer commandBuffer, const Vk
 void CommandTracker::CmdWriteTimestamp2(VkCommandBuffer commandBuffer, VkPipelineStageFlags2 stage,
                                         VkQueryPool queryPool, uint32_t query) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdWriteTimestamp2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -625,6 +734,8 @@ void CommandTracker::CmdWriteTimestamp2(VkCommandBuffer commandBuffer, VkPipelin
 
 void CommandTracker::CmdCopyBuffer2(VkCommandBuffer commandBuffer, const VkCopyBufferInfo2* pCopyBufferInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyBuffer2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -634,6 +745,8 @@ void CommandTracker::CmdCopyBuffer2(VkCommandBuffer commandBuffer, const VkCopyB
 
 void CommandTracker::CmdCopyImage2(VkCommandBuffer commandBuffer, const VkCopyImageInfo2* pCopyImageInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyImage2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -644,6 +757,8 @@ void CommandTracker::CmdCopyImage2(VkCommandBuffer commandBuffer, const VkCopyIm
 void CommandTracker::CmdCopyBufferToImage2(VkCommandBuffer commandBuffer,
                                            const VkCopyBufferToImageInfo2* pCopyBufferToImageInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyBufferToImage2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -654,6 +769,8 @@ void CommandTracker::CmdCopyBufferToImage2(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdCopyImageToBuffer2(VkCommandBuffer commandBuffer,
                                            const VkCopyImageToBufferInfo2* pCopyImageToBufferInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyImageToBuffer2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -664,6 +781,8 @@ void CommandTracker::CmdCopyImageToBuffer2(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdSetEvent2(VkCommandBuffer commandBuffer, VkEvent event,
                                   const VkDependencyInfo* pDependencyInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetEvent2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -673,6 +792,8 @@ void CommandTracker::CmdSetEvent2(VkCommandBuffer commandBuffer, VkEvent event,
 
 void CommandTracker::CmdResetEvent2(VkCommandBuffer commandBuffer, VkEvent event, VkPipelineStageFlags2 stageMask) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdResetEvent2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -683,6 +804,8 @@ void CommandTracker::CmdResetEvent2(VkCommandBuffer commandBuffer, VkEvent event
 void CommandTracker::CmdWaitEvents2(VkCommandBuffer commandBuffer, uint32_t eventCount, const VkEvent* pEvents,
                                     const VkDependencyInfo* pDependencyInfos) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdWaitEvents2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -692,6 +815,8 @@ void CommandTracker::CmdWaitEvents2(VkCommandBuffer commandBuffer, uint32_t even
 
 void CommandTracker::CmdBlitImage2(VkCommandBuffer commandBuffer, const VkBlitImageInfo2* pBlitImageInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBlitImage2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -701,6 +826,8 @@ void CommandTracker::CmdBlitImage2(VkCommandBuffer commandBuffer, const VkBlitIm
 
 void CommandTracker::CmdResolveImage2(VkCommandBuffer commandBuffer, const VkResolveImageInfo2* pResolveImageInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdResolveImage2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -710,6 +837,8 @@ void CommandTracker::CmdResolveImage2(VkCommandBuffer commandBuffer, const VkRes
 
 void CommandTracker::CmdBeginRendering(VkCommandBuffer commandBuffer, const VkRenderingInfo* pRenderingInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBeginRendering;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -719,6 +848,8 @@ void CommandTracker::CmdBeginRendering(VkCommandBuffer commandBuffer, const VkRe
 
 void CommandTracker::CmdEndRendering(VkCommandBuffer commandBuffer) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEndRendering;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -728,6 +859,8 @@ void CommandTracker::CmdEndRendering(VkCommandBuffer commandBuffer) {
 
 void CommandTracker::CmdSetCullMode(VkCommandBuffer commandBuffer, VkCullModeFlags cullMode) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetCullMode;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -737,6 +870,8 @@ void CommandTracker::CmdSetCullMode(VkCommandBuffer commandBuffer, VkCullModeFla
 
 void CommandTracker::CmdSetFrontFace(VkCommandBuffer commandBuffer, VkFrontFace frontFace) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetFrontFace;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -746,6 +881,8 @@ void CommandTracker::CmdSetFrontFace(VkCommandBuffer commandBuffer, VkFrontFace 
 
 void CommandTracker::CmdSetPrimitiveTopology(VkCommandBuffer commandBuffer, VkPrimitiveTopology primitiveTopology) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetPrimitiveTopology;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -756,6 +893,8 @@ void CommandTracker::CmdSetPrimitiveTopology(VkCommandBuffer commandBuffer, VkPr
 void CommandTracker::CmdSetViewportWithCount(VkCommandBuffer commandBuffer, uint32_t viewportCount,
                                              const VkViewport* pViewports) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetViewportWithCount;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -766,6 +905,8 @@ void CommandTracker::CmdSetViewportWithCount(VkCommandBuffer commandBuffer, uint
 void CommandTracker::CmdSetScissorWithCount(VkCommandBuffer commandBuffer, uint32_t scissorCount,
                                             const VkRect2D* pScissors) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetScissorWithCount;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -777,6 +918,8 @@ void CommandTracker::CmdBindVertexBuffers2(VkCommandBuffer commandBuffer, uint32
                                            const VkBuffer* pBuffers, const VkDeviceSize* pOffsets,
                                            const VkDeviceSize* pSizes, const VkDeviceSize* pStrides) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindVertexBuffers2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -787,6 +930,8 @@ void CommandTracker::CmdBindVertexBuffers2(VkCommandBuffer commandBuffer, uint32
 
 void CommandTracker::CmdSetDepthTestEnable(VkCommandBuffer commandBuffer, VkBool32 depthTestEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthTestEnable;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -796,6 +941,8 @@ void CommandTracker::CmdSetDepthTestEnable(VkCommandBuffer commandBuffer, VkBool
 
 void CommandTracker::CmdSetDepthWriteEnable(VkCommandBuffer commandBuffer, VkBool32 depthWriteEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthWriteEnable;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -805,6 +952,8 @@ void CommandTracker::CmdSetDepthWriteEnable(VkCommandBuffer commandBuffer, VkBoo
 
 void CommandTracker::CmdSetDepthCompareOp(VkCommandBuffer commandBuffer, VkCompareOp depthCompareOp) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthCompareOp;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -814,6 +963,8 @@ void CommandTracker::CmdSetDepthCompareOp(VkCommandBuffer commandBuffer, VkCompa
 
 void CommandTracker::CmdSetDepthBoundsTestEnable(VkCommandBuffer commandBuffer, VkBool32 depthBoundsTestEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthBoundsTestEnable;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -823,6 +974,8 @@ void CommandTracker::CmdSetDepthBoundsTestEnable(VkCommandBuffer commandBuffer, 
 
 void CommandTracker::CmdSetStencilTestEnable(VkCommandBuffer commandBuffer, VkBool32 stencilTestEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetStencilTestEnable;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -833,6 +986,8 @@ void CommandTracker::CmdSetStencilTestEnable(VkCommandBuffer commandBuffer, VkBo
 void CommandTracker::CmdSetStencilOp(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask, VkStencilOp failOp,
                                      VkStencilOp passOp, VkStencilOp depthFailOp, VkCompareOp compareOp) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetStencilOp;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -842,6 +997,8 @@ void CommandTracker::CmdSetStencilOp(VkCommandBuffer commandBuffer, VkStencilFac
 
 void CommandTracker::CmdSetRasterizerDiscardEnable(VkCommandBuffer commandBuffer, VkBool32 rasterizerDiscardEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetRasterizerDiscardEnable;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -851,6 +1008,8 @@ void CommandTracker::CmdSetRasterizerDiscardEnable(VkCommandBuffer commandBuffer
 
 void CommandTracker::CmdSetDepthBiasEnable(VkCommandBuffer commandBuffer, VkBool32 depthBiasEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthBiasEnable;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -860,6 +1019,8 @@ void CommandTracker::CmdSetDepthBiasEnable(VkCommandBuffer commandBuffer, VkBool
 
 void CommandTracker::CmdSetPrimitiveRestartEnable(VkCommandBuffer commandBuffer, VkBool32 primitiveRestartEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetPrimitiveRestartEnable;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -871,6 +1032,8 @@ void CommandTracker::CmdPushDescriptorSet(VkCommandBuffer commandBuffer, VkPipel
                                           VkPipelineLayout layout, uint32_t set, uint32_t descriptorWriteCount,
                                           const VkWriteDescriptorSet* pDescriptorWrites) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPushDescriptorSet;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -883,6 +1046,8 @@ void CommandTracker::CmdPushDescriptorSetWithTemplate(VkCommandBuffer commandBuf
                                                       VkDescriptorUpdateTemplate descriptorUpdateTemplate,
                                                       VkPipelineLayout layout, uint32_t set, const void* pData) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPushDescriptorSetWithTemplate;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -894,6 +1059,8 @@ void CommandTracker::CmdPushDescriptorSetWithTemplate(VkCommandBuffer commandBuf
 void CommandTracker::CmdBindDescriptorSets2(VkCommandBuffer commandBuffer,
                                             const VkBindDescriptorSetsInfo* pBindDescriptorSetsInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindDescriptorSets2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -903,6 +1070,8 @@ void CommandTracker::CmdBindDescriptorSets2(VkCommandBuffer commandBuffer,
 
 void CommandTracker::CmdPushConstants2(VkCommandBuffer commandBuffer, const VkPushConstantsInfo* pPushConstantsInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPushConstants2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -913,6 +1082,8 @@ void CommandTracker::CmdPushConstants2(VkCommandBuffer commandBuffer, const VkPu
 void CommandTracker::CmdPushDescriptorSet2(VkCommandBuffer commandBuffer,
                                            const VkPushDescriptorSetInfo* pPushDescriptorSetInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPushDescriptorSet2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -923,6 +1094,8 @@ void CommandTracker::CmdPushDescriptorSet2(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdPushDescriptorSetWithTemplate2(
     VkCommandBuffer commandBuffer, const VkPushDescriptorSetWithTemplateInfo* pPushDescriptorSetWithTemplateInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPushDescriptorSetWithTemplate2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -934,6 +1107,8 @@ void CommandTracker::CmdPushDescriptorSetWithTemplate2(
 void CommandTracker::CmdSetLineStipple(VkCommandBuffer commandBuffer, uint32_t lineStippleFactor,
                                        uint16_t lineStipplePattern) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetLineStipple;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -944,6 +1119,8 @@ void CommandTracker::CmdSetLineStipple(VkCommandBuffer commandBuffer, uint32_t l
 void CommandTracker::CmdBindIndexBuffer2(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset,
                                          VkDeviceSize size, VkIndexType indexType) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindIndexBuffer2;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -954,6 +1131,8 @@ void CommandTracker::CmdBindIndexBuffer2(VkCommandBuffer commandBuffer, VkBuffer
 void CommandTracker::CmdSetRenderingAttachmentLocations(VkCommandBuffer commandBuffer,
                                                         const VkRenderingAttachmentLocationInfo* pLocationInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetRenderingAttachmentLocations;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -964,6 +1143,8 @@ void CommandTracker::CmdSetRenderingAttachmentLocations(VkCommandBuffer commandB
 void CommandTracker::CmdSetRenderingInputAttachmentIndices(
     VkCommandBuffer commandBuffer, const VkRenderingInputAttachmentIndexInfo* pInputAttachmentIndexInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetRenderingInputAttachmentIndices;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -974,6 +1155,8 @@ void CommandTracker::CmdSetRenderingInputAttachmentIndices(
 void CommandTracker::CmdBeginVideoCodingKHR(VkCommandBuffer commandBuffer,
                                             const VkVideoBeginCodingInfoKHR* pBeginInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBeginVideoCodingKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -984,6 +1167,8 @@ void CommandTracker::CmdBeginVideoCodingKHR(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdEndVideoCodingKHR(VkCommandBuffer commandBuffer,
                                           const VkVideoEndCodingInfoKHR* pEndCodingInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEndVideoCodingKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -994,6 +1179,8 @@ void CommandTracker::CmdEndVideoCodingKHR(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdControlVideoCodingKHR(VkCommandBuffer commandBuffer,
                                               const VkVideoCodingControlInfoKHR* pCodingControlInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdControlVideoCodingKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1003,6 +1190,8 @@ void CommandTracker::CmdControlVideoCodingKHR(VkCommandBuffer commandBuffer,
 
 void CommandTracker::CmdDecodeVideoKHR(VkCommandBuffer commandBuffer, const VkVideoDecodeInfoKHR* pDecodeInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDecodeVideoKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1012,6 +1201,8 @@ void CommandTracker::CmdDecodeVideoKHR(VkCommandBuffer commandBuffer, const VkVi
 
 void CommandTracker::CmdBeginRenderingKHR(VkCommandBuffer commandBuffer, const VkRenderingInfo* pRenderingInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBeginRenderingKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1021,6 +1212,8 @@ void CommandTracker::CmdBeginRenderingKHR(VkCommandBuffer commandBuffer, const V
 
 void CommandTracker::CmdEndRenderingKHR(VkCommandBuffer commandBuffer) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEndRenderingKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1030,6 +1223,8 @@ void CommandTracker::CmdEndRenderingKHR(VkCommandBuffer commandBuffer) {
 
 void CommandTracker::CmdSetDeviceMaskKHR(VkCommandBuffer commandBuffer, uint32_t deviceMask) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDeviceMaskKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1041,6 +1236,8 @@ void CommandTracker::CmdDispatchBaseKHR(VkCommandBuffer commandBuffer, uint32_t 
                                         uint32_t baseGroupZ, uint32_t groupCountX, uint32_t groupCountY,
                                         uint32_t groupCountZ) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDispatchBaseKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1053,6 +1250,8 @@ void CommandTracker::CmdPushDescriptorSetKHR(VkCommandBuffer commandBuffer, VkPi
                                              VkPipelineLayout layout, uint32_t set, uint32_t descriptorWriteCount,
                                              const VkWriteDescriptorSet* pDescriptorWrites) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPushDescriptorSetKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1065,6 +1264,8 @@ void CommandTracker::CmdPushDescriptorSetWithTemplateKHR(VkCommandBuffer command
                                                          VkDescriptorUpdateTemplate descriptorUpdateTemplate,
                                                          VkPipelineLayout layout, uint32_t set, const void* pData) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPushDescriptorSetWithTemplateKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1077,6 +1278,8 @@ void CommandTracker::CmdBeginRenderPass2KHR(VkCommandBuffer commandBuffer,
                                             const VkRenderPassBeginInfo* pRenderPassBegin,
                                             const VkSubpassBeginInfo* pSubpassBeginInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBeginRenderPass2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1087,6 +1290,8 @@ void CommandTracker::CmdBeginRenderPass2KHR(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdNextSubpass2KHR(VkCommandBuffer commandBuffer, const VkSubpassBeginInfo* pSubpassBeginInfo,
                                         const VkSubpassEndInfo* pSubpassEndInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdNextSubpass2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1096,6 +1301,8 @@ void CommandTracker::CmdNextSubpass2KHR(VkCommandBuffer commandBuffer, const VkS
 
 void CommandTracker::CmdEndRenderPass2KHR(VkCommandBuffer commandBuffer, const VkSubpassEndInfo* pSubpassEndInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEndRenderPass2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1107,6 +1314,8 @@ void CommandTracker::CmdDrawIndirectCountKHR(VkCommandBuffer commandBuffer, VkBu
                                              VkBuffer countBuffer, VkDeviceSize countBufferOffset,
                                              uint32_t maxDrawCount, uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawIndirectCountKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1119,6 +1328,8 @@ void CommandTracker::CmdDrawIndexedIndirectCountKHR(VkCommandBuffer commandBuffe
                                                     VkBuffer countBuffer, VkDeviceSize countBufferOffset,
                                                     uint32_t maxDrawCount, uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawIndexedIndirectCountKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1130,6 +1341,8 @@ void CommandTracker::CmdDrawIndexedIndirectCountKHR(VkCommandBuffer commandBuffe
 void CommandTracker::CmdSetFragmentShadingRateKHR(VkCommandBuffer commandBuffer, const VkExtent2D* pFragmentSize,
                                                   const VkFragmentShadingRateCombinerOpKHR combinerOps[2]) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetFragmentShadingRateKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1140,6 +1353,8 @@ void CommandTracker::CmdSetFragmentShadingRateKHR(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdSetRenderingAttachmentLocationsKHR(VkCommandBuffer commandBuffer,
                                                            const VkRenderingAttachmentLocationInfo* pLocationInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetRenderingAttachmentLocationsKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1150,6 +1365,8 @@ void CommandTracker::CmdSetRenderingAttachmentLocationsKHR(VkCommandBuffer comma
 void CommandTracker::CmdSetRenderingInputAttachmentIndicesKHR(
     VkCommandBuffer commandBuffer, const VkRenderingInputAttachmentIndexInfo* pInputAttachmentIndexInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetRenderingInputAttachmentIndicesKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1159,6 +1376,8 @@ void CommandTracker::CmdSetRenderingInputAttachmentIndicesKHR(
 
 void CommandTracker::CmdEncodeVideoKHR(VkCommandBuffer commandBuffer, const VkVideoEncodeInfoKHR* pEncodeInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEncodeVideoKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1169,6 +1388,8 @@ void CommandTracker::CmdEncodeVideoKHR(VkCommandBuffer commandBuffer, const VkVi
 void CommandTracker::CmdSetEvent2KHR(VkCommandBuffer commandBuffer, VkEvent event,
                                      const VkDependencyInfo* pDependencyInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetEvent2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1178,6 +1399,8 @@ void CommandTracker::CmdSetEvent2KHR(VkCommandBuffer commandBuffer, VkEvent even
 
 void CommandTracker::CmdResetEvent2KHR(VkCommandBuffer commandBuffer, VkEvent event, VkPipelineStageFlags2 stageMask) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdResetEvent2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1188,6 +1411,8 @@ void CommandTracker::CmdResetEvent2KHR(VkCommandBuffer commandBuffer, VkEvent ev
 void CommandTracker::CmdWaitEvents2KHR(VkCommandBuffer commandBuffer, uint32_t eventCount, const VkEvent* pEvents,
                                        const VkDependencyInfo* pDependencyInfos) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdWaitEvents2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1197,6 +1422,8 @@ void CommandTracker::CmdWaitEvents2KHR(VkCommandBuffer commandBuffer, uint32_t e
 
 void CommandTracker::CmdPipelineBarrier2KHR(VkCommandBuffer commandBuffer, const VkDependencyInfo* pDependencyInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPipelineBarrier2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1207,6 +1434,8 @@ void CommandTracker::CmdPipelineBarrier2KHR(VkCommandBuffer commandBuffer, const
 void CommandTracker::CmdWriteTimestamp2KHR(VkCommandBuffer commandBuffer, VkPipelineStageFlags2 stage,
                                            VkQueryPool queryPool, uint32_t query) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdWriteTimestamp2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1216,6 +1445,8 @@ void CommandTracker::CmdWriteTimestamp2KHR(VkCommandBuffer commandBuffer, VkPipe
 
 void CommandTracker::CmdCopyBuffer2KHR(VkCommandBuffer commandBuffer, const VkCopyBufferInfo2* pCopyBufferInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyBuffer2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1225,6 +1456,8 @@ void CommandTracker::CmdCopyBuffer2KHR(VkCommandBuffer commandBuffer, const VkCo
 
 void CommandTracker::CmdCopyImage2KHR(VkCommandBuffer commandBuffer, const VkCopyImageInfo2* pCopyImageInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyImage2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1235,6 +1468,8 @@ void CommandTracker::CmdCopyImage2KHR(VkCommandBuffer commandBuffer, const VkCop
 void CommandTracker::CmdCopyBufferToImage2KHR(VkCommandBuffer commandBuffer,
                                               const VkCopyBufferToImageInfo2* pCopyBufferToImageInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyBufferToImage2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1245,6 +1480,8 @@ void CommandTracker::CmdCopyBufferToImage2KHR(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdCopyImageToBuffer2KHR(VkCommandBuffer commandBuffer,
                                               const VkCopyImageToBufferInfo2* pCopyImageToBufferInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyImageToBuffer2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1254,6 +1491,8 @@ void CommandTracker::CmdCopyImageToBuffer2KHR(VkCommandBuffer commandBuffer,
 
 void CommandTracker::CmdBlitImage2KHR(VkCommandBuffer commandBuffer, const VkBlitImageInfo2* pBlitImageInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBlitImage2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1263,6 +1502,8 @@ void CommandTracker::CmdBlitImage2KHR(VkCommandBuffer commandBuffer, const VkBli
 
 void CommandTracker::CmdResolveImage2KHR(VkCommandBuffer commandBuffer, const VkResolveImageInfo2* pResolveImageInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdResolveImage2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1272,6 +1513,8 @@ void CommandTracker::CmdResolveImage2KHR(VkCommandBuffer commandBuffer, const Vk
 
 void CommandTracker::CmdTraceRaysIndirect2KHR(VkCommandBuffer commandBuffer, VkDeviceAddress indirectDeviceAddress) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdTraceRaysIndirect2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1282,6 +1525,8 @@ void CommandTracker::CmdTraceRaysIndirect2KHR(VkCommandBuffer commandBuffer, VkD
 void CommandTracker::CmdBindIndexBuffer2KHR(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset,
                                             VkDeviceSize size, VkIndexType indexType) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindIndexBuffer2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1292,6 +1537,8 @@ void CommandTracker::CmdBindIndexBuffer2KHR(VkCommandBuffer commandBuffer, VkBuf
 void CommandTracker::CmdSetLineStippleKHR(VkCommandBuffer commandBuffer, uint32_t lineStippleFactor,
                                           uint16_t lineStipplePattern) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetLineStippleKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1302,6 +1549,8 @@ void CommandTracker::CmdSetLineStippleKHR(VkCommandBuffer commandBuffer, uint32_
 void CommandTracker::CmdBindDescriptorSets2KHR(VkCommandBuffer commandBuffer,
                                                const VkBindDescriptorSetsInfo* pBindDescriptorSetsInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindDescriptorSets2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1312,6 +1561,8 @@ void CommandTracker::CmdBindDescriptorSets2KHR(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdPushConstants2KHR(VkCommandBuffer commandBuffer,
                                           const VkPushConstantsInfo* pPushConstantsInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPushConstants2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1322,6 +1573,8 @@ void CommandTracker::CmdPushConstants2KHR(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdPushDescriptorSet2KHR(VkCommandBuffer commandBuffer,
                                               const VkPushDescriptorSetInfo* pPushDescriptorSetInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPushDescriptorSet2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1332,6 +1585,8 @@ void CommandTracker::CmdPushDescriptorSet2KHR(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdPushDescriptorSetWithTemplate2KHR(
     VkCommandBuffer commandBuffer, const VkPushDescriptorSetWithTemplateInfo* pPushDescriptorSetWithTemplateInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPushDescriptorSetWithTemplate2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1343,6 +1598,8 @@ void CommandTracker::CmdPushDescriptorSetWithTemplate2KHR(
 void CommandTracker::CmdSetDescriptorBufferOffsets2EXT(
     VkCommandBuffer commandBuffer, const VkSetDescriptorBufferOffsetsInfoEXT* pSetDescriptorBufferOffsetsInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDescriptorBufferOffsets2EXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1354,6 +1611,8 @@ void CommandTracker::CmdBindDescriptorBufferEmbeddedSamplers2EXT(
     VkCommandBuffer commandBuffer,
     const VkBindDescriptorBufferEmbeddedSamplersInfoEXT* pBindDescriptorBufferEmbeddedSamplersInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindDescriptorBufferEmbeddedSamplers2EXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1365,6 +1624,8 @@ void CommandTracker::CmdBindDescriptorBufferEmbeddedSamplers2EXT(
 void CommandTracker::CmdCopyMemoryIndirectKHR(VkCommandBuffer commandBuffer,
                                               const VkCopyMemoryIndirectInfoKHR* pCopyMemoryIndirectInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyMemoryIndirectKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1375,6 +1636,8 @@ void CommandTracker::CmdCopyMemoryIndirectKHR(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdCopyMemoryToImageIndirectKHR(
     VkCommandBuffer commandBuffer, const VkCopyMemoryToImageIndirectInfoKHR* pCopyMemoryToImageIndirectInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyMemoryToImageIndirectKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1385,6 +1648,8 @@ void CommandTracker::CmdCopyMemoryToImageIndirectKHR(
 void CommandTracker::CmdEndRendering2KHR(VkCommandBuffer commandBuffer,
                                          const VkRenderingEndInfoKHR* pRenderingEndInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEndRendering2KHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1395,6 +1660,8 @@ void CommandTracker::CmdEndRendering2KHR(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdDebugMarkerBeginEXT(VkCommandBuffer commandBuffer,
                                             const VkDebugMarkerMarkerInfoEXT* pMarkerInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDebugMarkerBeginEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     labels_.push_back(pMarkerInfo->pMarkerName);
@@ -1405,6 +1672,8 @@ void CommandTracker::CmdDebugMarkerBeginEXT(VkCommandBuffer commandBuffer,
 
 void CommandTracker::CmdDebugMarkerEndEXT(VkCommandBuffer commandBuffer) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDebugMarkerEndEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1419,6 +1688,8 @@ void CommandTracker::CmdDebugMarkerEndEXT(VkCommandBuffer commandBuffer) {
 void CommandTracker::CmdDebugMarkerInsertEXT(VkCommandBuffer commandBuffer,
                                              const VkDebugMarkerMarkerInfoEXT* pMarkerInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDebugMarkerInsertEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1430,6 +1701,8 @@ void CommandTracker::CmdBindTransformFeedbackBuffersEXT(VkCommandBuffer commandB
                                                         uint32_t bindingCount, const VkBuffer* pBuffers,
                                                         const VkDeviceSize* pOffsets, const VkDeviceSize* pSizes) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindTransformFeedbackBuffersEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1442,6 +1715,8 @@ void CommandTracker::CmdBeginTransformFeedbackEXT(VkCommandBuffer commandBuffer,
                                                   uint32_t counterBufferCount, const VkBuffer* pCounterBuffers,
                                                   const VkDeviceSize* pCounterBufferOffsets) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBeginTransformFeedbackEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1454,6 +1729,8 @@ void CommandTracker::CmdEndTransformFeedbackEXT(VkCommandBuffer commandBuffer, u
                                                 uint32_t counterBufferCount, const VkBuffer* pCounterBuffers,
                                                 const VkDeviceSize* pCounterBufferOffsets) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEndTransformFeedbackEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1465,6 +1742,8 @@ void CommandTracker::CmdEndTransformFeedbackEXT(VkCommandBuffer commandBuffer, u
 void CommandTracker::CmdBeginQueryIndexedEXT(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint32_t query,
                                              VkQueryControlFlags flags, uint32_t index) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBeginQueryIndexedEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1475,6 +1754,8 @@ void CommandTracker::CmdBeginQueryIndexedEXT(VkCommandBuffer commandBuffer, VkQu
 void CommandTracker::CmdEndQueryIndexedEXT(VkCommandBuffer commandBuffer, VkQueryPool queryPool, uint32_t query,
                                            uint32_t index) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEndQueryIndexedEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1487,6 +1768,8 @@ void CommandTracker::CmdDrawIndirectByteCountEXT(VkCommandBuffer commandBuffer, 
                                                  VkDeviceSize counterBufferOffset, uint32_t counterOffset,
                                                  uint32_t vertexStride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawIndirectByteCountEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1497,6 +1780,8 @@ void CommandTracker::CmdDrawIndirectByteCountEXT(VkCommandBuffer commandBuffer, 
 
 void CommandTracker::CmdCuLaunchKernelNVX(VkCommandBuffer commandBuffer, const VkCuLaunchInfoNVX* pLaunchInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCuLaunchKernelNVX;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1508,6 +1793,8 @@ void CommandTracker::CmdDrawIndirectCountAMD(VkCommandBuffer commandBuffer, VkBu
                                              VkBuffer countBuffer, VkDeviceSize countBufferOffset,
                                              uint32_t maxDrawCount, uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawIndirectCountAMD;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1520,6 +1807,8 @@ void CommandTracker::CmdDrawIndexedIndirectCountAMD(VkCommandBuffer commandBuffe
                                                     VkBuffer countBuffer, VkDeviceSize countBufferOffset,
                                                     uint32_t maxDrawCount, uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawIndexedIndirectCountAMD;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1531,6 +1820,8 @@ void CommandTracker::CmdDrawIndexedIndirectCountAMD(VkCommandBuffer commandBuffe
 void CommandTracker::CmdBeginConditionalRenderingEXT(
     VkCommandBuffer commandBuffer, const VkConditionalRenderingBeginInfoEXT* pConditionalRenderingBegin) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBeginConditionalRenderingEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1540,6 +1831,8 @@ void CommandTracker::CmdBeginConditionalRenderingEXT(
 
 void CommandTracker::CmdEndConditionalRenderingEXT(VkCommandBuffer commandBuffer) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEndConditionalRenderingEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1550,6 +1843,8 @@ void CommandTracker::CmdEndConditionalRenderingEXT(VkCommandBuffer commandBuffer
 void CommandTracker::CmdSetViewportWScalingNV(VkCommandBuffer commandBuffer, uint32_t firstViewport,
                                               uint32_t viewportCount, const VkViewportWScalingNV* pViewportWScalings) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetViewportWScalingNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1561,6 +1856,8 @@ void CommandTracker::CmdSetViewportWScalingNV(VkCommandBuffer commandBuffer, uin
 void CommandTracker::CmdSetDiscardRectangleEXT(VkCommandBuffer commandBuffer, uint32_t firstDiscardRectangle,
                                                uint32_t discardRectangleCount, const VkRect2D* pDiscardRectangles) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDiscardRectangleEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1571,6 +1868,8 @@ void CommandTracker::CmdSetDiscardRectangleEXT(VkCommandBuffer commandBuffer, ui
 
 void CommandTracker::CmdSetDiscardRectangleEnableEXT(VkCommandBuffer commandBuffer, VkBool32 discardRectangleEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDiscardRectangleEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1581,6 +1880,8 @@ void CommandTracker::CmdSetDiscardRectangleEnableEXT(VkCommandBuffer commandBuff
 void CommandTracker::CmdSetDiscardRectangleModeEXT(VkCommandBuffer commandBuffer,
                                                    VkDiscardRectangleModeEXT discardRectangleMode) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDiscardRectangleModeEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1590,6 +1891,8 @@ void CommandTracker::CmdSetDiscardRectangleModeEXT(VkCommandBuffer commandBuffer
 
 void CommandTracker::CmdBeginDebugUtilsLabelEXT(VkCommandBuffer commandBuffer, const VkDebugUtilsLabelEXT* pLabelInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBeginDebugUtilsLabelEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     labels_.push_back(pLabelInfo->pLabelName);
@@ -1600,6 +1903,8 @@ void CommandTracker::CmdBeginDebugUtilsLabelEXT(VkCommandBuffer commandBuffer, c
 
 void CommandTracker::CmdEndDebugUtilsLabelEXT(VkCommandBuffer commandBuffer) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEndDebugUtilsLabelEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1614,6 +1919,8 @@ void CommandTracker::CmdEndDebugUtilsLabelEXT(VkCommandBuffer commandBuffer) {
 void CommandTracker::CmdInsertDebugUtilsLabelEXT(VkCommandBuffer commandBuffer,
                                                  const VkDebugUtilsLabelEXT* pLabelInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdInsertDebugUtilsLabelEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1625,6 +1932,8 @@ void CommandTracker::CmdInsertDebugUtilsLabelEXT(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdInitializeGraphScratchMemoryAMDX(VkCommandBuffer commandBuffer, VkPipeline executionGraph,
                                                          VkDeviceAddress scratch, VkDeviceSize scratchSize) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdInitializeGraphScratchMemoryAMDX;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1638,6 +1947,8 @@ void CommandTracker::CmdInitializeGraphScratchMemoryAMDX(VkCommandBuffer command
 void CommandTracker::CmdDispatchGraphAMDX(VkCommandBuffer commandBuffer, VkDeviceAddress scratch,
                                           VkDeviceSize scratchSize, const VkDispatchGraphCountInfoAMDX* pCountInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDispatchGraphAMDX;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1651,6 +1962,8 @@ void CommandTracker::CmdDispatchGraphIndirectAMDX(VkCommandBuffer commandBuffer,
                                                   VkDeviceSize scratchSize,
                                                   const VkDispatchGraphCountInfoAMDX* pCountInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDispatchGraphIndirectAMDX;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1663,6 +1976,8 @@ void CommandTracker::CmdDispatchGraphIndirectAMDX(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdDispatchGraphIndirectCountAMDX(VkCommandBuffer commandBuffer, VkDeviceAddress scratch,
                                                        VkDeviceSize scratchSize, VkDeviceAddress countInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDispatchGraphIndirectCountAMDX;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1673,6 +1988,8 @@ void CommandTracker::CmdDispatchGraphIndirectCountAMDX(VkCommandBuffer commandBu
 
 void CommandTracker::CmdBindSamplerHeapEXT(VkCommandBuffer commandBuffer, const VkBindHeapInfoEXT* pBindInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindSamplerHeapEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1682,6 +1999,8 @@ void CommandTracker::CmdBindSamplerHeapEXT(VkCommandBuffer commandBuffer, const 
 
 void CommandTracker::CmdBindResourceHeapEXT(VkCommandBuffer commandBuffer, const VkBindHeapInfoEXT* pBindInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindResourceHeapEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1691,6 +2010,8 @@ void CommandTracker::CmdBindResourceHeapEXT(VkCommandBuffer commandBuffer, const
 
 void CommandTracker::CmdPushDataEXT(VkCommandBuffer commandBuffer, const VkPushDataInfoEXT* pPushDataInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPushDataEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1701,6 +2022,8 @@ void CommandTracker::CmdPushDataEXT(VkCommandBuffer commandBuffer, const VkPushD
 void CommandTracker::CmdSetSampleLocationsEXT(VkCommandBuffer commandBuffer,
                                               const VkSampleLocationsInfoEXT* pSampleLocationsInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetSampleLocationsEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1711,6 +2034,8 @@ void CommandTracker::CmdSetSampleLocationsEXT(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdBindShadingRateImageNV(VkCommandBuffer commandBuffer, VkImageView imageView,
                                                VkImageLayout imageLayout) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindShadingRateImageNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1722,6 +2047,8 @@ void CommandTracker::CmdSetViewportShadingRatePaletteNV(VkCommandBuffer commandB
                                                         uint32_t viewportCount,
                                                         const VkShadingRatePaletteNV* pShadingRatePalettes) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetViewportShadingRatePaletteNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1734,6 +2061,8 @@ void CommandTracker::CmdSetCoarseSampleOrderNV(VkCommandBuffer commandBuffer, Vk
                                                uint32_t customSampleOrderCount,
                                                const VkCoarseSampleOrderCustomNV* pCustomSampleOrders) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetCoarseSampleOrderNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1748,6 +2077,8 @@ void CommandTracker::CmdBuildAccelerationStructureNV(VkCommandBuffer commandBuff
                                                      VkAccelerationStructureNV dst, VkAccelerationStructureNV src,
                                                      VkBuffer scratch, VkDeviceSize scratchOffset) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBuildAccelerationStructureNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1760,6 +2091,8 @@ void CommandTracker::CmdCopyAccelerationStructureNV(VkCommandBuffer commandBuffe
                                                     VkAccelerationStructureNV src,
                                                     VkCopyAccelerationStructureModeKHR mode) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyAccelerationStructureNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1775,6 +2108,8 @@ void CommandTracker::CmdTraceRaysNV(VkCommandBuffer commandBuffer, VkBuffer rayg
                                     VkDeviceSize callableShaderBindingOffset, VkDeviceSize callableShaderBindingStride,
                                     uint32_t width, uint32_t height, uint32_t depth) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdTraceRaysNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1791,6 +2126,8 @@ void CommandTracker::CmdWriteAccelerationStructuresPropertiesNV(
     const VkAccelerationStructureNV* pAccelerationStructures, VkQueryType queryType, VkQueryPool queryPool,
     uint32_t firstQuery) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdWriteAccelerationStructuresPropertiesNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1802,6 +2139,8 @@ void CommandTracker::CmdWriteAccelerationStructuresPropertiesNV(
 void CommandTracker::CmdWriteBufferMarkerAMD(VkCommandBuffer commandBuffer, VkPipelineStageFlagBits pipelineStage,
                                              VkBuffer dstBuffer, VkDeviceSize dstOffset, uint32_t marker) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdWriteBufferMarkerAMD;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1813,6 +2152,8 @@ void CommandTracker::CmdWriteBufferMarkerAMD(VkCommandBuffer commandBuffer, VkPi
 void CommandTracker::CmdWriteBufferMarker2AMD(VkCommandBuffer commandBuffer, VkPipelineStageFlags2 stage,
                                               VkBuffer dstBuffer, VkDeviceSize dstOffset, uint32_t marker) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdWriteBufferMarker2AMD;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1822,6 +2163,8 @@ void CommandTracker::CmdWriteBufferMarker2AMD(VkCommandBuffer commandBuffer, VkP
 
 void CommandTracker::CmdDrawMeshTasksNV(VkCommandBuffer commandBuffer, uint32_t taskCount, uint32_t firstTask) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawMeshTasksNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1832,6 +2175,8 @@ void CommandTracker::CmdDrawMeshTasksNV(VkCommandBuffer commandBuffer, uint32_t 
 void CommandTracker::CmdDrawMeshTasksIndirectNV(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset,
                                                 uint32_t drawCount, uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawMeshTasksIndirectNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1844,6 +2189,8 @@ void CommandTracker::CmdDrawMeshTasksIndirectCountNV(VkCommandBuffer commandBuff
                                                      VkDeviceSize countBufferOffset, uint32_t maxDrawCount,
                                                      uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawMeshTasksIndirectCountNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1856,6 +2203,8 @@ void CommandTracker::CmdSetExclusiveScissorEnableNV(VkCommandBuffer commandBuffe
                                                     uint32_t exclusiveScissorCount,
                                                     const VkBool32* pExclusiveScissorEnables) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetExclusiveScissorEnableNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1867,6 +2216,8 @@ void CommandTracker::CmdSetExclusiveScissorEnableNV(VkCommandBuffer commandBuffe
 void CommandTracker::CmdSetExclusiveScissorNV(VkCommandBuffer commandBuffer, uint32_t firstExclusiveScissor,
                                               uint32_t exclusiveScissorCount, const VkRect2D* pExclusiveScissors) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetExclusiveScissorNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1877,6 +2228,8 @@ void CommandTracker::CmdSetExclusiveScissorNV(VkCommandBuffer commandBuffer, uin
 
 void CommandTracker::CmdSetCheckpointNV(VkCommandBuffer commandBuffer, const void* pCheckpointMarker) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetCheckpointNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1887,6 +2240,8 @@ void CommandTracker::CmdSetCheckpointNV(VkCommandBuffer commandBuffer, const voi
 void CommandTracker::CmdSetPerformanceMarkerINTEL(VkCommandBuffer commandBuffer,
                                                   const VkPerformanceMarkerInfoINTEL* pMarkerInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetPerformanceMarkerINTEL;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1897,6 +2252,8 @@ void CommandTracker::CmdSetPerformanceMarkerINTEL(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdSetPerformanceStreamMarkerINTEL(VkCommandBuffer commandBuffer,
                                                         const VkPerformanceStreamMarkerInfoINTEL* pMarkerInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetPerformanceStreamMarkerINTEL;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1907,6 +2264,8 @@ void CommandTracker::CmdSetPerformanceStreamMarkerINTEL(VkCommandBuffer commandB
 void CommandTracker::CmdSetPerformanceOverrideINTEL(VkCommandBuffer commandBuffer,
                                                     const VkPerformanceOverrideInfoINTEL* pOverrideInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetPerformanceOverrideINTEL;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1917,6 +2276,8 @@ void CommandTracker::CmdSetPerformanceOverrideINTEL(VkCommandBuffer commandBuffe
 void CommandTracker::CmdSetLineStippleEXT(VkCommandBuffer commandBuffer, uint32_t lineStippleFactor,
                                           uint16_t lineStipplePattern) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetLineStippleEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1926,6 +2287,8 @@ void CommandTracker::CmdSetLineStippleEXT(VkCommandBuffer commandBuffer, uint32_
 
 void CommandTracker::CmdSetCullModeEXT(VkCommandBuffer commandBuffer, VkCullModeFlags cullMode) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetCullModeEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1935,6 +2298,8 @@ void CommandTracker::CmdSetCullModeEXT(VkCommandBuffer commandBuffer, VkCullMode
 
 void CommandTracker::CmdSetFrontFaceEXT(VkCommandBuffer commandBuffer, VkFrontFace frontFace) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetFrontFaceEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1944,6 +2309,8 @@ void CommandTracker::CmdSetFrontFaceEXT(VkCommandBuffer commandBuffer, VkFrontFa
 
 void CommandTracker::CmdSetPrimitiveTopologyEXT(VkCommandBuffer commandBuffer, VkPrimitiveTopology primitiveTopology) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetPrimitiveTopologyEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1954,6 +2321,8 @@ void CommandTracker::CmdSetPrimitiveTopologyEXT(VkCommandBuffer commandBuffer, V
 void CommandTracker::CmdSetViewportWithCountEXT(VkCommandBuffer commandBuffer, uint32_t viewportCount,
                                                 const VkViewport* pViewports) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetViewportWithCountEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1964,6 +2333,8 @@ void CommandTracker::CmdSetViewportWithCountEXT(VkCommandBuffer commandBuffer, u
 void CommandTracker::CmdSetScissorWithCountEXT(VkCommandBuffer commandBuffer, uint32_t scissorCount,
                                                const VkRect2D* pScissors) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetScissorWithCountEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1976,6 +2347,8 @@ void CommandTracker::CmdBindVertexBuffers2EXT(VkCommandBuffer commandBuffer, uin
                                               const VkDeviceSize* pOffsets, const VkDeviceSize* pSizes,
                                               const VkDeviceSize* pStrides) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindVertexBuffers2EXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1986,6 +2359,8 @@ void CommandTracker::CmdBindVertexBuffers2EXT(VkCommandBuffer commandBuffer, uin
 
 void CommandTracker::CmdSetDepthTestEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthTestEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthTestEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -1995,6 +2370,8 @@ void CommandTracker::CmdSetDepthTestEnableEXT(VkCommandBuffer commandBuffer, VkB
 
 void CommandTracker::CmdSetDepthWriteEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthWriteEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthWriteEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2004,6 +2381,8 @@ void CommandTracker::CmdSetDepthWriteEnableEXT(VkCommandBuffer commandBuffer, Vk
 
 void CommandTracker::CmdSetDepthCompareOpEXT(VkCommandBuffer commandBuffer, VkCompareOp depthCompareOp) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthCompareOpEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2013,6 +2392,8 @@ void CommandTracker::CmdSetDepthCompareOpEXT(VkCommandBuffer commandBuffer, VkCo
 
 void CommandTracker::CmdSetDepthBoundsTestEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthBoundsTestEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthBoundsTestEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2022,6 +2403,8 @@ void CommandTracker::CmdSetDepthBoundsTestEnableEXT(VkCommandBuffer commandBuffe
 
 void CommandTracker::CmdSetStencilTestEnableEXT(VkCommandBuffer commandBuffer, VkBool32 stencilTestEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetStencilTestEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2032,6 +2415,8 @@ void CommandTracker::CmdSetStencilTestEnableEXT(VkCommandBuffer commandBuffer, V
 void CommandTracker::CmdSetStencilOpEXT(VkCommandBuffer commandBuffer, VkStencilFaceFlags faceMask, VkStencilOp failOp,
                                         VkStencilOp passOp, VkStencilOp depthFailOp, VkCompareOp compareOp) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetStencilOpEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2043,6 +2428,8 @@ void CommandTracker::CmdSetStencilOpEXT(VkCommandBuffer commandBuffer, VkStencil
 void CommandTracker::CmdPreprocessGeneratedCommandsNV(VkCommandBuffer commandBuffer,
                                                       const VkGeneratedCommandsInfoNV* pGeneratedCommandsInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPreprocessGeneratedCommandsNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2053,6 +2440,8 @@ void CommandTracker::CmdPreprocessGeneratedCommandsNV(VkCommandBuffer commandBuf
 void CommandTracker::CmdExecuteGeneratedCommandsNV(VkCommandBuffer commandBuffer, VkBool32 isPreprocessed,
                                                    const VkGeneratedCommandsInfoNV* pGeneratedCommandsInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdExecuteGeneratedCommandsNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2064,6 +2453,8 @@ void CommandTracker::CmdExecuteGeneratedCommandsNV(VkCommandBuffer commandBuffer
 void CommandTracker::CmdBindPipelineShaderGroupNV(VkCommandBuffer commandBuffer, VkPipelineBindPoint pipelineBindPoint,
                                                   VkPipeline pipeline, uint32_t groupIndex) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindPipelineShaderGroupNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2074,6 +2465,8 @@ void CommandTracker::CmdBindPipelineShaderGroupNV(VkCommandBuffer commandBuffer,
 
 void CommandTracker::CmdSetDepthBias2EXT(VkCommandBuffer commandBuffer, const VkDepthBiasInfoEXT* pDepthBiasInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthBias2EXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2084,6 +2477,8 @@ void CommandTracker::CmdSetDepthBias2EXT(VkCommandBuffer commandBuffer, const Vk
 #ifdef VK_ENABLE_BETA_EXTENSIONS
 void CommandTracker::CmdCudaLaunchKernelNV(VkCommandBuffer commandBuffer, const VkCudaLaunchInfoNV* pLaunchInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCudaLaunchKernelNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2095,6 +2490,8 @@ void CommandTracker::CmdCudaLaunchKernelNV(VkCommandBuffer commandBuffer, const 
 void CommandTracker::CmdDispatchTileQCOM(VkCommandBuffer commandBuffer,
                                          const VkDispatchTileInfoQCOM* pDispatchTileInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDispatchTileQCOM;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2105,6 +2502,8 @@ void CommandTracker::CmdDispatchTileQCOM(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdBeginPerTileExecutionQCOM(VkCommandBuffer commandBuffer,
                                                   const VkPerTileBeginInfoQCOM* pPerTileBeginInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBeginPerTileExecutionQCOM;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2115,6 +2514,8 @@ void CommandTracker::CmdBeginPerTileExecutionQCOM(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdEndPerTileExecutionQCOM(VkCommandBuffer commandBuffer,
                                                 const VkPerTileEndInfoQCOM* pPerTileEndInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEndPerTileExecutionQCOM;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2125,6 +2526,8 @@ void CommandTracker::CmdEndPerTileExecutionQCOM(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdBindDescriptorBuffersEXT(VkCommandBuffer commandBuffer, uint32_t bufferCount,
                                                  const VkDescriptorBufferBindingInfoEXT* pBindingInfos) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindDescriptorBuffersEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2137,6 +2540,8 @@ void CommandTracker::CmdSetDescriptorBufferOffsetsEXT(VkCommandBuffer commandBuf
                                                       uint32_t firstSet, uint32_t setCount,
                                                       const uint32_t* pBufferIndices, const VkDeviceSize* pOffsets) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDescriptorBufferOffsetsEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2149,6 +2554,8 @@ void CommandTracker::CmdBindDescriptorBufferEmbeddedSamplersEXT(VkCommandBuffer 
                                                                 VkPipelineBindPoint pipelineBindPoint,
                                                                 VkPipelineLayout layout, uint32_t set) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindDescriptorBufferEmbeddedSamplersEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2160,6 +2567,8 @@ void CommandTracker::CmdBindDescriptorBufferEmbeddedSamplersEXT(VkCommandBuffer 
 void CommandTracker::CmdSetFragmentShadingRateEnumNV(VkCommandBuffer commandBuffer, VkFragmentShadingRateNV shadingRate,
                                                      const VkFragmentShadingRateCombinerOpKHR combinerOps[2]) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetFragmentShadingRateEnumNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2172,6 +2581,8 @@ void CommandTracker::CmdSetVertexInputEXT(VkCommandBuffer commandBuffer, uint32_
                                           uint32_t vertexAttributeDescriptionCount,
                                           const VkVertexInputAttributeDescription2EXT* pVertexAttributeDescriptions) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetVertexInputEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2183,6 +2594,8 @@ void CommandTracker::CmdSetVertexInputEXT(VkCommandBuffer commandBuffer, uint32_
 
 void CommandTracker::CmdSubpassShadingHUAWEI(VkCommandBuffer commandBuffer) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSubpassShadingHUAWEI;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2193,6 +2606,8 @@ void CommandTracker::CmdSubpassShadingHUAWEI(VkCommandBuffer commandBuffer) {
 void CommandTracker::CmdBindInvocationMaskHUAWEI(VkCommandBuffer commandBuffer, VkImageView imageView,
                                                  VkImageLayout imageLayout) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindInvocationMaskHUAWEI;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2202,6 +2617,8 @@ void CommandTracker::CmdBindInvocationMaskHUAWEI(VkCommandBuffer commandBuffer, 
 
 void CommandTracker::CmdSetPatchControlPointsEXT(VkCommandBuffer commandBuffer, uint32_t patchControlPoints) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetPatchControlPointsEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2211,6 +2628,8 @@ void CommandTracker::CmdSetPatchControlPointsEXT(VkCommandBuffer commandBuffer, 
 
 void CommandTracker::CmdSetRasterizerDiscardEnableEXT(VkCommandBuffer commandBuffer, VkBool32 rasterizerDiscardEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetRasterizerDiscardEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2220,6 +2639,8 @@ void CommandTracker::CmdSetRasterizerDiscardEnableEXT(VkCommandBuffer commandBuf
 
 void CommandTracker::CmdSetDepthBiasEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthBiasEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthBiasEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2229,6 +2650,8 @@ void CommandTracker::CmdSetDepthBiasEnableEXT(VkCommandBuffer commandBuffer, VkB
 
 void CommandTracker::CmdSetLogicOpEXT(VkCommandBuffer commandBuffer, VkLogicOp logicOp) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetLogicOpEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2238,6 +2661,8 @@ void CommandTracker::CmdSetLogicOpEXT(VkCommandBuffer commandBuffer, VkLogicOp l
 
 void CommandTracker::CmdSetPrimitiveRestartEnableEXT(VkCommandBuffer commandBuffer, VkBool32 primitiveRestartEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetPrimitiveRestartEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2248,6 +2673,8 @@ void CommandTracker::CmdSetPrimitiveRestartEnableEXT(VkCommandBuffer commandBuff
 void CommandTracker::CmdSetColorWriteEnableEXT(VkCommandBuffer commandBuffer, uint32_t attachmentCount,
                                                const VkBool32* pColorWriteEnables) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetColorWriteEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2259,6 +2686,8 @@ void CommandTracker::CmdDrawMultiEXT(VkCommandBuffer commandBuffer, uint32_t dra
                                      const VkMultiDrawInfoEXT* pVertexInfo, uint32_t instanceCount,
                                      uint32_t firstInstance, uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawMultiEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2271,6 +2700,8 @@ void CommandTracker::CmdDrawMultiIndexedEXT(VkCommandBuffer commandBuffer, uint3
                                             const VkMultiDrawIndexedInfoEXT* pIndexInfo, uint32_t instanceCount,
                                             uint32_t firstInstance, uint32_t stride, const int32_t* pVertexOffset) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawMultiIndexedEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2282,6 +2713,8 @@ void CommandTracker::CmdDrawMultiIndexedEXT(VkCommandBuffer commandBuffer, uint3
 void CommandTracker::CmdBuildMicromapsEXT(VkCommandBuffer commandBuffer, uint32_t infoCount,
                                           const VkMicromapBuildInfoEXT* pInfos) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBuildMicromapsEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2291,6 +2724,8 @@ void CommandTracker::CmdBuildMicromapsEXT(VkCommandBuffer commandBuffer, uint32_
 
 void CommandTracker::CmdCopyMicromapEXT(VkCommandBuffer commandBuffer, const VkCopyMicromapInfoEXT* pInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyMicromapEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2301,6 +2736,8 @@ void CommandTracker::CmdCopyMicromapEXT(VkCommandBuffer commandBuffer, const VkC
 void CommandTracker::CmdCopyMicromapToMemoryEXT(VkCommandBuffer commandBuffer,
                                                 const VkCopyMicromapToMemoryInfoEXT* pInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyMicromapToMemoryEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2311,6 +2748,8 @@ void CommandTracker::CmdCopyMicromapToMemoryEXT(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdCopyMemoryToMicromapEXT(VkCommandBuffer commandBuffer,
                                                 const VkCopyMemoryToMicromapInfoEXT* pInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyMemoryToMicromapEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2322,6 +2761,8 @@ void CommandTracker::CmdWriteMicromapsPropertiesEXT(VkCommandBuffer commandBuffe
                                                     const VkMicromapEXT* pMicromaps, VkQueryType queryType,
                                                     VkQueryPool queryPool, uint32_t firstQuery) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdWriteMicromapsPropertiesEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2333,6 +2774,8 @@ void CommandTracker::CmdWriteMicromapsPropertiesEXT(VkCommandBuffer commandBuffe
 void CommandTracker::CmdDrawClusterHUAWEI(VkCommandBuffer commandBuffer, uint32_t groupCountX, uint32_t groupCountY,
                                           uint32_t groupCountZ) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawClusterHUAWEI;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2342,6 +2785,8 @@ void CommandTracker::CmdDrawClusterHUAWEI(VkCommandBuffer commandBuffer, uint32_
 
 void CommandTracker::CmdDrawClusterIndirectHUAWEI(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawClusterIndirectHUAWEI;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2352,6 +2797,8 @@ void CommandTracker::CmdDrawClusterIndirectHUAWEI(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdCopyMemoryIndirectNV(VkCommandBuffer commandBuffer, VkDeviceAddress copyBufferAddress,
                                              uint32_t copyCount, uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyMemoryIndirectNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2364,6 +2811,8 @@ void CommandTracker::CmdCopyMemoryToImageIndirectNV(VkCommandBuffer commandBuffe
                                                     VkImageLayout dstImageLayout,
                                                     const VkImageSubresourceLayers* pImageSubresources) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyMemoryToImageIndirectNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2375,6 +2824,8 @@ void CommandTracker::CmdCopyMemoryToImageIndirectNV(VkCommandBuffer commandBuffe
 void CommandTracker::CmdDecompressMemoryNV(VkCommandBuffer commandBuffer, uint32_t decompressRegionCount,
                                            const VkDecompressMemoryRegionNV* pDecompressMemoryRegions) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDecompressMemoryNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2387,6 +2838,8 @@ void CommandTracker::CmdDecompressMemoryIndirectCountNV(VkCommandBuffer commandB
                                                         VkDeviceAddress indirectCommandsAddress,
                                                         VkDeviceAddress indirectCommandsCountAddress, uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDecompressMemoryIndirectCountNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2398,6 +2851,8 @@ void CommandTracker::CmdDecompressMemoryIndirectCountNV(VkCommandBuffer commandB
 void CommandTracker::CmdUpdatePipelineIndirectBufferNV(VkCommandBuffer commandBuffer,
                                                        VkPipelineBindPoint pipelineBindPoint, VkPipeline pipeline) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdUpdatePipelineIndirectBufferNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2407,6 +2862,8 @@ void CommandTracker::CmdUpdatePipelineIndirectBufferNV(VkCommandBuffer commandBu
 
 void CommandTracker::CmdSetDepthClampEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthClampEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthClampEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2416,6 +2873,8 @@ void CommandTracker::CmdSetDepthClampEnableEXT(VkCommandBuffer commandBuffer, Vk
 
 void CommandTracker::CmdSetPolygonModeEXT(VkCommandBuffer commandBuffer, VkPolygonMode polygonMode) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetPolygonModeEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2426,6 +2885,8 @@ void CommandTracker::CmdSetPolygonModeEXT(VkCommandBuffer commandBuffer, VkPolyg
 void CommandTracker::CmdSetRasterizationSamplesEXT(VkCommandBuffer commandBuffer,
                                                    VkSampleCountFlagBits rasterizationSamples) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetRasterizationSamplesEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2436,6 +2897,8 @@ void CommandTracker::CmdSetRasterizationSamplesEXT(VkCommandBuffer commandBuffer
 void CommandTracker::CmdSetSampleMaskEXT(VkCommandBuffer commandBuffer, VkSampleCountFlagBits samples,
                                          const VkSampleMask* pSampleMask) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetSampleMaskEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2445,6 +2908,8 @@ void CommandTracker::CmdSetSampleMaskEXT(VkCommandBuffer commandBuffer, VkSample
 
 void CommandTracker::CmdSetAlphaToCoverageEnableEXT(VkCommandBuffer commandBuffer, VkBool32 alphaToCoverageEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetAlphaToCoverageEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2454,6 +2919,8 @@ void CommandTracker::CmdSetAlphaToCoverageEnableEXT(VkCommandBuffer commandBuffe
 
 void CommandTracker::CmdSetAlphaToOneEnableEXT(VkCommandBuffer commandBuffer, VkBool32 alphaToOneEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetAlphaToOneEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2463,6 +2930,8 @@ void CommandTracker::CmdSetAlphaToOneEnableEXT(VkCommandBuffer commandBuffer, Vk
 
 void CommandTracker::CmdSetLogicOpEnableEXT(VkCommandBuffer commandBuffer, VkBool32 logicOpEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetLogicOpEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2473,6 +2942,8 @@ void CommandTracker::CmdSetLogicOpEnableEXT(VkCommandBuffer commandBuffer, VkBoo
 void CommandTracker::CmdSetColorBlendEnableEXT(VkCommandBuffer commandBuffer, uint32_t firstAttachment,
                                                uint32_t attachmentCount, const VkBool32* pColorBlendEnables) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetColorBlendEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2485,6 +2956,8 @@ void CommandTracker::CmdSetColorBlendEquationEXT(VkCommandBuffer commandBuffer, 
                                                  uint32_t attachmentCount,
                                                  const VkColorBlendEquationEXT* pColorBlendEquations) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetColorBlendEquationEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2496,6 +2969,8 @@ void CommandTracker::CmdSetColorBlendEquationEXT(VkCommandBuffer commandBuffer, 
 void CommandTracker::CmdSetColorWriteMaskEXT(VkCommandBuffer commandBuffer, uint32_t firstAttachment,
                                              uint32_t attachmentCount, const VkColorComponentFlags* pColorWriteMasks) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetColorWriteMaskEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2507,6 +2982,8 @@ void CommandTracker::CmdSetColorWriteMaskEXT(VkCommandBuffer commandBuffer, uint
 void CommandTracker::CmdSetTessellationDomainOriginEXT(VkCommandBuffer commandBuffer,
                                                        VkTessellationDomainOrigin domainOrigin) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetTessellationDomainOriginEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2516,6 +2993,8 @@ void CommandTracker::CmdSetTessellationDomainOriginEXT(VkCommandBuffer commandBu
 
 void CommandTracker::CmdSetRasterizationStreamEXT(VkCommandBuffer commandBuffer, uint32_t rasterizationStream) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetRasterizationStreamEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2526,6 +3005,8 @@ void CommandTracker::CmdSetRasterizationStreamEXT(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdSetConservativeRasterizationModeEXT(
     VkCommandBuffer commandBuffer, VkConservativeRasterizationModeEXT conservativeRasterizationMode) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetConservativeRasterizationModeEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2537,6 +3018,8 @@ void CommandTracker::CmdSetConservativeRasterizationModeEXT(
 void CommandTracker::CmdSetExtraPrimitiveOverestimationSizeEXT(VkCommandBuffer commandBuffer,
                                                                float extraPrimitiveOverestimationSize) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetExtraPrimitiveOverestimationSizeEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2547,6 +3030,8 @@ void CommandTracker::CmdSetExtraPrimitiveOverestimationSizeEXT(VkCommandBuffer c
 
 void CommandTracker::CmdSetDepthClipEnableEXT(VkCommandBuffer commandBuffer, VkBool32 depthClipEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthClipEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2556,6 +3041,8 @@ void CommandTracker::CmdSetDepthClipEnableEXT(VkCommandBuffer commandBuffer, VkB
 
 void CommandTracker::CmdSetSampleLocationsEnableEXT(VkCommandBuffer commandBuffer, VkBool32 sampleLocationsEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetSampleLocationsEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2567,6 +3054,8 @@ void CommandTracker::CmdSetColorBlendAdvancedEXT(VkCommandBuffer commandBuffer, 
                                                  uint32_t attachmentCount,
                                                  const VkColorBlendAdvancedEXT* pColorBlendAdvanced) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetColorBlendAdvancedEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2578,6 +3067,8 @@ void CommandTracker::CmdSetColorBlendAdvancedEXT(VkCommandBuffer commandBuffer, 
 void CommandTracker::CmdSetProvokingVertexModeEXT(VkCommandBuffer commandBuffer,
                                                   VkProvokingVertexModeEXT provokingVertexMode) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetProvokingVertexModeEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2588,6 +3079,8 @@ void CommandTracker::CmdSetProvokingVertexModeEXT(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdSetLineRasterizationModeEXT(VkCommandBuffer commandBuffer,
                                                     VkLineRasterizationModeEXT lineRasterizationMode) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetLineRasterizationModeEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2597,6 +3090,8 @@ void CommandTracker::CmdSetLineRasterizationModeEXT(VkCommandBuffer commandBuffe
 
 void CommandTracker::CmdSetLineStippleEnableEXT(VkCommandBuffer commandBuffer, VkBool32 stippledLineEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetLineStippleEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2606,6 +3101,8 @@ void CommandTracker::CmdSetLineStippleEnableEXT(VkCommandBuffer commandBuffer, V
 
 void CommandTracker::CmdSetDepthClipNegativeOneToOneEXT(VkCommandBuffer commandBuffer, VkBool32 negativeOneToOne) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthClipNegativeOneToOneEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2615,6 +3112,8 @@ void CommandTracker::CmdSetDepthClipNegativeOneToOneEXT(VkCommandBuffer commandB
 
 void CommandTracker::CmdSetViewportWScalingEnableNV(VkCommandBuffer commandBuffer, VkBool32 viewportWScalingEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetViewportWScalingEnableNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2625,6 +3124,8 @@ void CommandTracker::CmdSetViewportWScalingEnableNV(VkCommandBuffer commandBuffe
 void CommandTracker::CmdSetViewportSwizzleNV(VkCommandBuffer commandBuffer, uint32_t firstViewport,
                                              uint32_t viewportCount, const VkViewportSwizzleNV* pViewportSwizzles) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetViewportSwizzleNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2635,6 +3136,8 @@ void CommandTracker::CmdSetViewportSwizzleNV(VkCommandBuffer commandBuffer, uint
 
 void CommandTracker::CmdSetCoverageToColorEnableNV(VkCommandBuffer commandBuffer, VkBool32 coverageToColorEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetCoverageToColorEnableNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2644,6 +3147,8 @@ void CommandTracker::CmdSetCoverageToColorEnableNV(VkCommandBuffer commandBuffer
 
 void CommandTracker::CmdSetCoverageToColorLocationNV(VkCommandBuffer commandBuffer, uint32_t coverageToColorLocation) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetCoverageToColorLocationNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2654,6 +3159,8 @@ void CommandTracker::CmdSetCoverageToColorLocationNV(VkCommandBuffer commandBuff
 void CommandTracker::CmdSetCoverageModulationModeNV(VkCommandBuffer commandBuffer,
                                                     VkCoverageModulationModeNV coverageModulationMode) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetCoverageModulationModeNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2664,6 +3171,8 @@ void CommandTracker::CmdSetCoverageModulationModeNV(VkCommandBuffer commandBuffe
 void CommandTracker::CmdSetCoverageModulationTableEnableNV(VkCommandBuffer commandBuffer,
                                                            VkBool32 coverageModulationTableEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetCoverageModulationTableEnableNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2676,6 +3185,8 @@ void CommandTracker::CmdSetCoverageModulationTableNV(VkCommandBuffer commandBuff
                                                      uint32_t coverageModulationTableCount,
                                                      const float* pCoverageModulationTable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetCoverageModulationTableNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2686,6 +3197,8 @@ void CommandTracker::CmdSetCoverageModulationTableNV(VkCommandBuffer commandBuff
 
 void CommandTracker::CmdSetShadingRateImageEnableNV(VkCommandBuffer commandBuffer, VkBool32 shadingRateImageEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetShadingRateImageEnableNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2696,6 +3209,8 @@ void CommandTracker::CmdSetShadingRateImageEnableNV(VkCommandBuffer commandBuffe
 void CommandTracker::CmdSetRepresentativeFragmentTestEnableNV(VkCommandBuffer commandBuffer,
                                                               VkBool32 representativeFragmentTestEnable) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetRepresentativeFragmentTestEnableNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2707,6 +3222,8 @@ void CommandTracker::CmdSetRepresentativeFragmentTestEnableNV(VkCommandBuffer co
 void CommandTracker::CmdSetCoverageReductionModeNV(VkCommandBuffer commandBuffer,
                                                    VkCoverageReductionModeNV coverageReductionMode) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetCoverageReductionModeNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2716,6 +3233,8 @@ void CommandTracker::CmdSetCoverageReductionModeNV(VkCommandBuffer commandBuffer
 
 void CommandTracker::CmdCopyTensorARM(VkCommandBuffer commandBuffer, const VkCopyTensorInfoARM* pCopyTensorInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyTensorARM;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2726,6 +3245,8 @@ void CommandTracker::CmdCopyTensorARM(VkCommandBuffer commandBuffer, const VkCop
 void CommandTracker::CmdOpticalFlowExecuteNV(VkCommandBuffer commandBuffer, VkOpticalFlowSessionNV session,
                                              const VkOpticalFlowExecuteInfoNV* pExecuteInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdOpticalFlowExecuteNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2736,6 +3257,8 @@ void CommandTracker::CmdOpticalFlowExecuteNV(VkCommandBuffer commandBuffer, VkOp
 void CommandTracker::CmdBindShadersEXT(VkCommandBuffer commandBuffer, uint32_t stageCount,
                                        const VkShaderStageFlagBits* pStages, const VkShaderEXT* pShaders) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindShadersEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2746,6 +3269,8 @@ void CommandTracker::CmdBindShadersEXT(VkCommandBuffer commandBuffer, uint32_t s
 void CommandTracker::CmdSetDepthClampRangeEXT(VkCommandBuffer commandBuffer, VkDepthClampModeEXT depthClampMode,
                                               const VkDepthClampRangeEXT* pDepthClampRange) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetDepthClampRangeEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2756,6 +3281,8 @@ void CommandTracker::CmdSetDepthClampRangeEXT(VkCommandBuffer commandBuffer, VkD
 void CommandTracker::CmdConvertCooperativeVectorMatrixNV(VkCommandBuffer commandBuffer, uint32_t infoCount,
                                                          const VkConvertCooperativeVectorMatrixInfoNV* pInfos) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdConvertCooperativeVectorMatrixNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2766,6 +3293,8 @@ void CommandTracker::CmdConvertCooperativeVectorMatrixNV(VkCommandBuffer command
 void CommandTracker::CmdDispatchDataGraphARM(VkCommandBuffer commandBuffer, VkDataGraphPipelineSessionARM session,
                                              const VkDataGraphPipelineDispatchInfoARM* pInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDispatchDataGraphARM;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2776,6 +3305,8 @@ void CommandTracker::CmdDispatchDataGraphARM(VkCommandBuffer commandBuffer, VkDa
 void CommandTracker::CmdSetAttachmentFeedbackLoopEnableEXT(VkCommandBuffer commandBuffer,
                                                            VkImageAspectFlags aspectMask) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetAttachmentFeedbackLoopEnableEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2786,6 +3317,8 @@ void CommandTracker::CmdSetAttachmentFeedbackLoopEnableEXT(VkCommandBuffer comma
 void CommandTracker::CmdBindTileMemoryQCOM(VkCommandBuffer commandBuffer,
                                            const VkTileMemoryBindInfoQCOM* pTileMemoryBindInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBindTileMemoryQCOM;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2796,6 +3329,8 @@ void CommandTracker::CmdBindTileMemoryQCOM(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdDecompressMemoryEXT(VkCommandBuffer commandBuffer,
                                             const VkDecompressMemoryInfoEXT* pDecompressMemoryInfoEXT) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDecompressMemoryEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2809,6 +3344,8 @@ void CommandTracker::CmdDecompressMemoryIndirectCountEXT(VkCommandBuffer command
                                                          VkDeviceAddress indirectCommandsCountAddress,
                                                          uint32_t maxDecompressionCount, uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDecompressMemoryIndirectCountEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2821,6 +3358,8 @@ void CommandTracker::CmdDecompressMemoryIndirectCountEXT(VkCommandBuffer command
 void CommandTracker::CmdBuildClusterAccelerationStructureIndirectNV(
     VkCommandBuffer commandBuffer, const VkClusterAccelerationStructureCommandsInfoNV* pCommandInfos) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBuildClusterAccelerationStructureIndirectNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2831,6 +3370,8 @@ void CommandTracker::CmdBuildClusterAccelerationStructureIndirectNV(
 void CommandTracker::CmdBuildPartitionedAccelerationStructuresNV(
     VkCommandBuffer commandBuffer, const VkBuildPartitionedAccelerationStructureInfoNV* pBuildInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBuildPartitionedAccelerationStructuresNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2842,6 +3383,8 @@ void CommandTracker::CmdPreprocessGeneratedCommandsEXT(VkCommandBuffer commandBu
                                                        const VkGeneratedCommandsInfoEXT* pGeneratedCommandsInfo,
                                                        VkCommandBuffer stateCommandBuffer) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdPreprocessGeneratedCommandsEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2853,6 +3396,8 @@ void CommandTracker::CmdPreprocessGeneratedCommandsEXT(VkCommandBuffer commandBu
 void CommandTracker::CmdExecuteGeneratedCommandsEXT(VkCommandBuffer commandBuffer, VkBool32 isPreprocessed,
                                                     const VkGeneratedCommandsInfoEXT* pGeneratedCommandsInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdExecuteGeneratedCommandsEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2864,6 +3409,8 @@ void CommandTracker::CmdExecuteGeneratedCommandsEXT(VkCommandBuffer commandBuffe
 void CommandTracker::CmdEndRendering2EXT(VkCommandBuffer commandBuffer,
                                          const VkRenderingEndInfoKHR* pRenderingEndInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdEndRendering2EXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2874,6 +3421,8 @@ void CommandTracker::CmdEndRendering2EXT(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdBeginCustomResolveEXT(VkCommandBuffer commandBuffer,
                                               const VkBeginCustomResolveInfoEXT* pBeginCustomResolveInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBeginCustomResolveEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2884,6 +3433,8 @@ void CommandTracker::CmdBeginCustomResolveEXT(VkCommandBuffer commandBuffer,
 void CommandTracker::CmdSetComputeOccupancyPriorityNV(VkCommandBuffer commandBuffer,
                                                       const VkComputeOccupancyPriorityParametersNV* pParameters) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetComputeOccupancyPriorityNV;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2895,6 +3446,8 @@ void CommandTracker::CmdBuildAccelerationStructuresKHR(
     VkCommandBuffer commandBuffer, uint32_t infoCount, const VkAccelerationStructureBuildGeometryInfoKHR* pInfos,
     const VkAccelerationStructureBuildRangeInfoKHR* const* ppBuildRangeInfos) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBuildAccelerationStructuresKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2908,6 +3461,8 @@ void CommandTracker::CmdBuildAccelerationStructuresIndirectKHR(
     const VkDeviceAddress* pIndirectDeviceAddresses, const uint32_t* pIndirectStrides,
     const uint32_t* const* ppMaxPrimitiveCounts) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdBuildAccelerationStructuresIndirectKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2919,6 +3474,8 @@ void CommandTracker::CmdBuildAccelerationStructuresIndirectKHR(
 void CommandTracker::CmdCopyAccelerationStructureKHR(VkCommandBuffer commandBuffer,
                                                      const VkCopyAccelerationStructureInfoKHR* pInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyAccelerationStructureKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2929,6 +3486,8 @@ void CommandTracker::CmdCopyAccelerationStructureKHR(VkCommandBuffer commandBuff
 void CommandTracker::CmdCopyAccelerationStructureToMemoryKHR(VkCommandBuffer commandBuffer,
                                                              const VkCopyAccelerationStructureToMemoryInfoKHR* pInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyAccelerationStructureToMemoryKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2939,6 +3498,8 @@ void CommandTracker::CmdCopyAccelerationStructureToMemoryKHR(VkCommandBuffer com
 void CommandTracker::CmdCopyMemoryToAccelerationStructureKHR(VkCommandBuffer commandBuffer,
                                                              const VkCopyMemoryToAccelerationStructureInfoKHR* pInfo) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdCopyMemoryToAccelerationStructureKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2951,6 +3512,8 @@ void CommandTracker::CmdWriteAccelerationStructuresPropertiesKHR(
     const VkAccelerationStructureKHR* pAccelerationStructures, VkQueryType queryType, VkQueryPool queryPool,
     uint32_t firstQuery) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdWriteAccelerationStructuresPropertiesKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2966,6 +3529,8 @@ void CommandTracker::CmdTraceRaysKHR(VkCommandBuffer commandBuffer,
                                      const VkStridedDeviceAddressRegionKHR* pCallableShaderBindingTable, uint32_t width,
                                      uint32_t height, uint32_t depth) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdTraceRaysKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2982,6 +3547,8 @@ void CommandTracker::CmdTraceRaysIndirectKHR(VkCommandBuffer commandBuffer,
                                              const VkStridedDeviceAddressRegionKHR* pCallableShaderBindingTable,
                                              VkDeviceAddress indirectDeviceAddress) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdTraceRaysIndirectKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -2993,6 +3560,8 @@ void CommandTracker::CmdTraceRaysIndirectKHR(VkCommandBuffer commandBuffer,
 
 void CommandTracker::CmdSetRayTracingPipelineStackSizeKHR(VkCommandBuffer commandBuffer, uint32_t pipelineStackSize) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdSetRayTracingPipelineStackSizeKHR;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -3003,6 +3572,8 @@ void CommandTracker::CmdSetRayTracingPipelineStackSizeKHR(VkCommandBuffer comman
 void CommandTracker::CmdDrawMeshTasksEXT(VkCommandBuffer commandBuffer, uint32_t groupCountX, uint32_t groupCountY,
                                          uint32_t groupCountZ) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawMeshTasksEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -3013,6 +3584,8 @@ void CommandTracker::CmdDrawMeshTasksEXT(VkCommandBuffer commandBuffer, uint32_t
 void CommandTracker::CmdDrawMeshTasksIndirectEXT(VkCommandBuffer commandBuffer, VkBuffer buffer, VkDeviceSize offset,
                                                  uint32_t drawCount, uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawMeshTasksIndirectEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;
@@ -3025,6 +3598,8 @@ void CommandTracker::CmdDrawMeshTasksIndirectCountEXT(VkCommandBuffer commandBuf
                                                       VkDeviceSize countBufferOffset, uint32_t maxDrawCount,
                                                       uint32_t stride) {
     Command cmd{};
+    cmd.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
     cmd.type = Command::Type::kCmdDrawMeshTasksIndirectCountEXT;
     cmd.id = static_cast<uint32_t>(commands_.size()) + 1;
     cmd.labels = labels_;

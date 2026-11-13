@@ -256,6 +256,12 @@ VKAPI_ATTR void VKAPI_CALL InterceptDestroyDevice(VkDevice device, const VkAlloc
     FreeDeviceLayerData(device_key);
 }
 
+VKAPI_ATTR void VKAPI_CALL InterceptQueueInsertDebugUtilsLabelEXT(VkQueue queue,
+                                                                  const VkDebugUtilsLabelEXT* pLabelInfo) {
+    auto layer_data = GetDeviceLayerData(DataKey(queue));
+    layer_data->interceptor->QueueInsertDebugUtilsLabelEXT(queue, pLabelInfo);
+}
+
 VKAPI_ATTR VkResult VKAPI_CALL InterceptQueueSubmit(VkQueue queue, uint32_t submitCount, const VkSubmitInfo* pSubmits,
                                                     VkFence fence) {
     auto layer_data = GetDeviceLayerData(DataKey(queue));

@@ -76,8 +76,7 @@ class LayerBaseOutputGenerator(CdlBaseOutputGenerator):
                 out.extend([f'#ifdef {vkcommand.protect}\n'] if vkcommand.protect else [])
                 func_call = '    virtual ' + vkcommand.cPrototype.replace('\n', '\n    ').replace('VKAPI_ATTR ', '').replace('VKAPI_CALL ', '')
                 func_call = func_call.replace(' vk', ' ')
-                if vkcommand.returnType is not None and vkcommand.returnType != 'void':
-                    func_call = func_call.replace(';', ' = 0;')
+                func_call = func_call.replace(';', ' = 0;')
                 out.append(f'{func_call}\n')
                 out.extend([f'#endif //{vkcommand.protect}\n'] if vkcommand.protect else [])
                 out.append('\n')

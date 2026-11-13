@@ -354,6 +354,8 @@ void Queue::Print(YAML::Emitter& os) {
                 break;
         }
 
+        if (submission.gfxr_block_index)
+            os << YAML::Key << "gfxrBlockIndex" << YAML::Value << *submission.gfxr_block_index;
         os << YAML::Key << "startSeq" << YAML::Value << submission.start_seq;
         os << YAML::Key << "endSeq" << YAML::Value << submission.end_seq;
         os << YAML::Key << "SubmitInfos" << YAML::Value << YAML::BeginSeq;
@@ -599,6 +601,8 @@ VkResult Queue::Submit(uint32_t submitCount, const VkSubmitInfo* pSubmits, VkFen
     VkResult result = VK_SUCCESS;
 
     Submission submission(kQueueSubmit, ++submit_seq_);
+    submission.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
 
     for (uint32_t i = 0; i < submitCount; i++) {
         SubmitInfo submit_info(device_, pSubmits[i], submit_seq_++);
@@ -696,6 +700,8 @@ VkResult Queue::Submit2(uint32_t submitCount, const VkSubmitInfo2* pSubmits, VkF
     VkResult result = VK_SUCCESS;
 
     Submission submission(kQueueSubmit2, ++submit_seq_);
+    submission.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
 
     for (uint32_t i = 0; i < submitCount; i++) {
         SubmitInfo submit_info(device_, pSubmits[i], submit_seq_++);
@@ -791,6 +797,8 @@ VkResult Queue::BindSparse(uint32_t bindInfoCount, const VkBindSparseInfo* pBind
     VkResult result = VK_SUCCESS;
 
     Submission submission(kQueueBindSparse, ++submit_seq_);
+    submission.gfxr_block_index = pending_gfxr_block_index_;
+    pending_gfxr_block_index_.reset();
 
     for (uint32_t i = 0; i < bindInfoCount; i++) {
         SubmitInfo submit_info(device_, pBindInfos[i], submit_seq_++);

@@ -81,6 +81,7 @@ SubmitInfo:
   signalSemaphores: [SignalSemaphore]
 
 QueueSubmit:
+  gfxrBlockIndex: uint64 # optional source GFXR block index
   id: int
   submitInfos: [SubmitInfo]
 
@@ -119,6 +120,7 @@ CommandInternalState:
   descriptorSets: [DescriptorSet]
 
 Command:
+  gfxrBlockIndex: uint64 # optional source GFXR block index
   id: string
   markerValue: string
   name: string

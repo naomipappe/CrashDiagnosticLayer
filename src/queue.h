@@ -59,6 +59,7 @@ class Queue {
     VkQueue GetVkQueue() const { return vk_queue_; }
 
     void Print(YAML::Emitter& os);
+    void SetGfxrBlockIndex(uint64_t index) { pending_gfxr_block_index_ = index; }
 
     VkResult Submit(uint32_t submitCount, const VkSubmitInfo* pSubmits, VkFence fence);
     VkResult Submit2(uint32_t submitCount, const VkSubmitInfo2* pSubmits, VkFence fence);
@@ -91,6 +92,7 @@ class Queue {
     struct Submission {
         Submission(QueueOperationType type_, uint64_t start) : type(type_), start_seq(start) {}
         QueueOperationType type;
+        std::optional<uint64_t> gfxr_block_index;
         SubmitState state{kQueued};
         uint64_t start_seq;
         uint64_t end_seq{0};
@@ -116,6 +118,7 @@ class Queue {
    private:
     bool UpdateSeq();
 
+    std::optional<uint64_t> pending_gfxr_block_index_;
     Device& device_;
     VkQueue vk_queue_{VK_NULL_HANDLE};
     const uint32_t queue_family_index_;

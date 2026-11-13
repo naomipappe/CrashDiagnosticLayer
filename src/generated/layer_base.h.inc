@@ -1154,6 +1154,8 @@ virtual VkResult PostSetDebugUtilsObjectNameEXT(VkDevice device, const VkDebugUt
     return result;
 }
 
+virtual void QueueInsertDebugUtilsLabelEXT(VkQueue queue, const VkDebugUtilsLabelEXT* pLabelInfo) = 0;
+
 virtual void PreCmdBeginDebugUtilsLabelEXT(VkCommandBuffer commandBuffer, const VkDebugUtilsLabelEXT* pLabelInfo) {}
 
 virtual void PostCmdBeginDebugUtilsLabelEXT(VkCommandBuffer commandBuffer, const VkDebugUtilsLabelEXT* pLabelInfo) {}

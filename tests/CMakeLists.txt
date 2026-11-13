@@ -43,6 +43,7 @@ target_sources(cdl_tests PRIVATE
     unit/gpu_crash.cpp
     unit/graphics.cpp
     unit/core_markers.cpp
+    unit/gfxr_labels.cpp
     unit/ray_tracing.cpp
     unit/sync.cpp
     unit/settings.cpp

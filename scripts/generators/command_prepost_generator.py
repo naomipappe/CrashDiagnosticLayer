@@ -127,6 +127,8 @@ class CommandPrePostGenerator(CdlBaseOutputGenerator):
             tracker_call = '  WriteCommandBeginCheckpoint(tracker_.GetCommands().back().id);'
 
             out.append(f'{pre_func_decl}\n')
+            if vkcommand.name == 'vkCmdInsertDebugUtilsLabelEXT':
+                out.append('  if (auto index = ParseGfxrBlockLabel(pLabelInfo->pLabelName)) {\n    tracker_.SetGfxrBlockIndex(*index);\n    return;\n  }\n')
             out.append(f'{func_call}\n')
             if instrument != 'true':
                 out.append(f'  if ({instrument})\n')
@@ -144,6 +146,8 @@ class CommandPrePostGenerator(CdlBaseOutputGenerator):
             tracker_call = '  WriteCommandEndCheckpoint(tracker_.GetCommands().back().id);'
 
             out.append(f'{post_func_decl}\n')
+            if vkcommand.name == 'vkCmdInsertDebugUtilsLabelEXT':
+                out.append('  if (ParseGfxrBlockLabel(pLabelInfo->pLabelName)) return;\n')
             if scope_begin:
                 out.append('  core_marker_scope_.Begin();\n')
             if scope_end:

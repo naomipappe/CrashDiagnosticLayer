@@ -30,12 +30,14 @@
 #include <iostream>
 #include <vulkan/vulkan.h>
 
+#include "gfxr_block_label.h"
 #include "command_common.h"
 #include "command_recorder.h"
 
 class CommandTracker {
    public:
     void Reset();
+    void SetGfxrBlockIndex(uint64_t index) { pending_gfxr_block_index_ = index; }
 
     const std::vector<Command>& GetCommands() const { return commands_; }
     std::vector<Command>& GetCommands() { return commands_; }
@@ -842,6 +844,7 @@ class CommandTracker {
                                           uint32_t stride);
 
    private:
+    std::optional<uint64_t> pending_gfxr_block_index_;
     std::vector<Command> commands_;
     CommandRecorder recorder_;
     std::vector<std::string> labels_;
